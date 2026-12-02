@@ -111,17 +111,18 @@ export default function ChapterTimeline() {
 
       {status === "ok" && (
         <div className="timeline-container mt-10 relative">
-          <div className="absolute left-[7px] top-2 bottom-2 w-px bg-secondary/50" aria-hidden />
+          {/* Starts at the first year marker's center: py-3 (12px) + half the year text's line height (leading-5 / sm:leading-6). */}
+          <div className="absolute left-[7px] top-[22px] sm:top-6 bottom-2 w-px bg-secondary/50" aria-hidden />
           <div className="space-y-2 pb-6">
             {grouped.map((block, bi) => {
               if (block.type === "year") {
                 return (
                   <div
                     key={`year-${block.year}-${bi}`}
-                    className={`relative pl-10 mist-wash -mx-2 px-2 py-3 ${bi === 0 ? "mt-0" : "mt-6"}`}
+                    className={`relative mist-wash -mx-2 pl-12 pr-2 py-3 ${bi === 0 ? "mt-0" : "mt-6"}`}
                   >
-                    <span className="absolute left-0 top-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-text-primary bg-background" aria-hidden />
-                    <p className="font-cinzel text-accent text-sm sm:text-base tracking-[0.2em] uppercase">
+                    <span className="absolute left-[calc(0.5rem+7.5px)] top-1/2 -translate-x-1/2 -translate-y-1/2 h-3.5 w-3.5 rounded-full border-2 border-text-primary bg-background" aria-hidden />
+                    <p className="font-cinzel text-accent text-sm leading-5 sm:text-base sm:leading-6 tracking-[0.2em] uppercase">
                       {block.year}
                     </p>
                   </div>
@@ -146,7 +147,7 @@ export default function ChapterTimeline() {
                     whileInView={reduced ? undefined : { opacity: 1, scale: 1 }}
                     viewport={{ once: true, margin: "-20px" }}
                     transition={{ duration: 0.35 }}
-                    className="w-2.5 h-2.5 rounded-full bg-accent absolute top-5 left-[3px]"
+                    className="w-2.5 h-2.5 rounded-full bg-accent absolute top-5 left-[2.5px]"
                   />
                   <MotionDiv
                     initial={reduced ? false : { opacity: 0, y: 8 }}
