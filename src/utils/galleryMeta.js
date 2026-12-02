@@ -4,10 +4,15 @@
  * Flip `featured` when new assets land — no CMS needed.
  */
 const GALLERY_META = {
-  "1bgimg": { featured: true },
-  bgimg2: { featured: true },
-  "2": { featured: true },
-  "lfe-hug": { featured: true },
+  "1bgimg": { featured: true, caption: "Chapter culture" },
+  bgimg2: { featured: true, caption: "Brotherhood" },
+  "2": { featured: true, caption: "Beta Kappa" },
+  "4": { featured: false, caption: "Campus life" },
+  "lfe-hug": { featured: true, caption: "Rush · Brotherhood" },
+  "lfe-javon-kickoff": { featured: false, caption: "Rush kickoff" },
+  "lfe-piggie-back": { featured: false, caption: "Rush" },
+  "lfe-spin-wheel": { featured: false, caption: "Rush events" },
+  "54466818033_4806678e7b_o": { featured: false, caption: "Chapter event" },
 }
 
 /** @param {string} noExt filename without extension */

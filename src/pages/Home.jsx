@@ -8,10 +8,21 @@ import PageContainer from "../components/PageContainer"
 import Reveal from "../components/Reveal"
 import InstagramStrip from "../components/InstagramStrip"
 import PortraitCornerTicks from "../components/PortraitCornerTicks"
+import SealFrame from "../components/SealFrame"
+import FlagBar from "../components/FlagBar"
+import DragonSeal from "../components/DragonSeal"
+import Title from "../components/Title"
 import cloud03 from "../assets/clouds/cloud-03.png"
 import cloud04 from "../assets/clouds/cloud-04.png"
 import cloud06 from "../assets/clouds/cloud-06.png"
 import cloud07 from "../assets/clouds/cloud-07.png"
+
+const EXPLORE = [
+  { to: "/chapter-timeline", label: "Chapter Timeline", blurb: "Founding to Beta Kappa" },
+  { to: "/family-tree", label: "Family Tree", blurb: "Lineage across schools" },
+  { to: "/gallery", label: "Gallery", blurb: "Culture in photos" },
+  { to: "/philanthropy", label: "Philanthropy", blurb: "Be The Match" },
+]
 
 const MotionDiv = motion.div
 const MotionH1 = motion.h1
@@ -264,12 +275,13 @@ export default function Home() {
             </MotionH1>
 
             <MotionDiv
-              className="mt-8 sm:mt-10 h-px w-16 sm:w-24 bg-accent"
-              initial={reducedMotion ? false : { scaleX: 0, opacity: 0 }}
-              animate={{ scaleX: 1, opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.35, ease: "easeOut" }}
-              style={{ transformOrigin: "left" }}
-            />
+              className="mt-8 sm:mt-10"
+              initial={reducedMotion ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+            >
+              <FlagBar animate={!reducedMotion} />
+            </MotionDiv>
 
             <MotionDiv
               className="drop-shadow-[0_2px_10px_rgba(0,0,0,0.7)]"
@@ -310,32 +322,48 @@ export default function Home() {
         </button>
       </div>
 
-      {/* Stats — below hero */}
-      <div id="home-below-fold">
-      <PageContainer paddedTop={false} className="py-10 border-y border-tertiary/15" maxWidthClassName="max-w-7xl">
-        <Reveal className="grid grid-cols-3 gap-4 text-center">
-          <div>
-            <div className="font-cinzel text-3xl sm:text-5xl text-accent">{loading ? "—" : stats.brothers}</div>
-            <div className="mt-1 text-text-secondary text-sm sm:text-base">Brothers</div>
-          </div>
-          <div>
-            <div className="font-cinzel text-3xl sm:text-5xl text-accent">{loading ? "—" : stats.classes}</div>
-            <div className="mt-1 text-text-secondary text-sm sm:text-base">Crossing Classes</div>
-          </div>
-          <div>
-            <div className="font-cinzel text-3xl sm:text-5xl text-accent">{stats.years}+</div>
-            <div className="mt-1 text-text-secondary text-sm sm:text-base">Years at UTK</div>
-          </div>
-        </Reveal>
-      </PageContainer>
+      {/* Chapter facts — flag bar, not SaaS stats */}
+      <div id="home-below-fold" className="mist-wash">
+        <PageContainer paddedTop={false} className="py-10" maxWidthClassName="max-w-7xl">
+          <Reveal>
+            <FlagBar className="mb-6" widthClassName="w-16 sm:w-24" />
+            <p className="text-text-secondary text-sm sm:text-base tracking-wide flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="text-text-primary font-medium">
+                {loading ? "—" : stats.brothers} brothers
+              </span>
+              <span className="text-accent/50" aria-hidden>·</span>
+              <span className="text-text-primary font-medium">
+                {loading ? "—" : stats.classes} crossing classes
+              </span>
+              <span className="text-accent/50" aria-hidden>·</span>
+              <span className="text-text-primary font-medium">{stats.years}+ years at UTK</span>
+            </p>
+          </Reveal>
+        </PageContainer>
       </div>
 
+      {/* Motto lockup */}
+      <PageContainer className="py-14 sm:py-20" maxWidthClassName="max-w-7xl" paddedTop={false}>
+        <Reveal className="flex flex-col items-start gap-5 max-w-3xl">
+          <div className="flex items-center gap-4">
+            <DragonSeal size={48} className="seal-stamp" />
+            <FlagBar widthClassName="w-12 sm:w-16" />
+          </div>
+          <p className="font-cinzel text-2xl sm:text-4xl lg:text-5xl text-text-primary tracking-[0.06em] leading-tight">
+            Leadership Among Men
+          </p>
+          <p className="text-text-secondary text-base sm:text-lg max-w-xl">
+            ΗΓΕΜΟΝΕΣ ΕΝ ΑΝΘΡΩΠΟΙΣ ΕΙΝΑΙ — the charge of Lambda Phi Epsilon, lived at Beta Kappa.
+          </p>
+        </Reveal>
+      </PageContainer>
+
       {/* Brotherhood strip */}
-      <PageContainer className="py-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
+      <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
         <Reveal>
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
-              <h2 className="font-cinzel text-3xl sm:text-4xl text-accent">Our Brotherhood</h2>
+              <Title as="h2" variant="section" text="Our Brotherhood" />
               <p className="mt-2 text-text-secondary max-w-xl">
                 Faces of Beta Kappa — meet the men who make the chapter.
               </p>
@@ -375,11 +403,11 @@ export default function Home() {
         </Reveal>
       </PageContainer>
 
-      {/* Featured brother + explore CTAs */}
+      {/* Featured brother + explore index */}
       <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           <Reveal>
-            <h2 className="font-cinzel text-3xl sm:text-4xl text-accent">Brother Spotlight</h2>
+            <Title as="h2" variant="section" text="Brother Spotlight" />
             {spotlight ? (
               <div className="mt-6">
                 <Link
@@ -420,7 +448,6 @@ export default function Home() {
                         className="absolute inset-0 z-10 pointer-events-none overflow-visible"
                         aria-hidden="true"
                       >
-                        {/* Left: 3 + 7 — track width = portrait */}
                         <MotionDiv
                           className="absolute top-[6%] left-0 w-full flex justify-start"
                           initial={{ x: "-90%", opacity: 0 }}
@@ -452,7 +479,6 @@ export default function Home() {
                         >
                           <img src={cloud07} alt="" className="w-40 sm:w-48 h-auto max-w-none" />
                         </MotionDiv>
-                        {/* Right: 6 + 4 */}
                         <MotionDiv
                           className="absolute top-[2%] left-0 w-full flex justify-end"
                           initial={{ x: "90%", opacity: 0 }}
@@ -524,42 +550,29 @@ export default function Home() {
           </Reveal>
 
           <Reveal delay={0.05}>
-            <h2 className="font-cinzel text-3xl sm:text-4xl text-accent">Explore the Chapter</h2>
-            <ul className="mt-6 space-y-4 text-lg">
-              <li>
-                <Link to="/chapter-timeline" className="text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
-                  Chapter Timeline
+            <Title as="h2" variant="section" text="Explore the Chapter" />
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {EXPLORE.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="group relative border border-tertiary/20 bg-primary/40 px-4 py-5 transition-colors hover:border-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                >
+                  <p className="font-cinzel text-accent text-lg">{item.label}</p>
+                  <p className="mt-1 text-sm text-text-secondary">{item.blurb}</p>
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-text-primary transition-transform duration-300 group-hover:scale-x-100" />
                 </Link>
-                <span className="text-text-secondary"> — from founding to Beta Kappa</span>
-              </li>
-              <li>
-                <Link to="/family-tree" className="text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
-                  Family Tree
-                </Link>
-                <span className="text-text-secondary"> — lineage across schools</span>
-              </li>
-              <li>
-                <Link to="/gallery" className="text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
-                  Gallery
-                </Link>
-                <span className="text-text-secondary"> — culture in photos</span>
-              </li>
-              <li>
-                <Link to="/philanthropy" className="text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
-                  Philanthropy
-                </Link>
-                <span className="text-text-secondary"> — Be The Match</span>
-              </li>
-            </ul>
+              ))}
+            </div>
           </Reveal>
         </div>
       </PageContainer>
 
-      {/* Recent events from timeline */}
+      {/* Recent events — mini archival rail */}
       <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
         <Reveal>
-          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
-            <h2 className="font-cinzel text-3xl sm:text-4xl text-accent">Recent Chapter History</h2>
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+            <Title as="h2" variant="section" text="Recent Chapter History" />
             <Link
               to="/chapter-timeline"
               className="text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
@@ -570,34 +583,37 @@ export default function Home() {
           {timelineStatus === "loading" && <p className="text-text-secondary">Loading events…</p>}
           {timelineStatus === "error" && <p className="text-text-secondary">Couldn’t load timeline events.</p>}
           {timelineStatus === "ok" && (
-            <ul className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <ol className="relative border-l border-secondary/60 ml-1.5 space-y-8">
               {recentEvents.map((event) => (
-                <li key={`${event.date}-${event.title}`}>
-                  <h3 className="font-bold text-accent text-lg sm:text-xl">{event.title}</h3>
-                  <div className="text-text-secondary text-sm sm:text-base">— {event.date} —</div>
-                  <p className="mt-1 text-sm sm:text-base text-text-primary/90">{event.description}</p>
+                <li key={`${event.date}-${event.title}`} className="relative pl-6">
+                  <span className="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-accent" aria-hidden />
+                  <p className="text-xs sm:text-sm text-text-secondary tracking-wide">{event.date}</p>
+                  <h3 className="mt-1 text-lg sm:text-xl text-text-primary font-medium">{event.title}</h3>
+                  <p className="mt-1 text-sm sm:text-base text-text-secondary">{event.description}</p>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
         </Reveal>
       </PageContainer>
 
       {/* Gallery teaser */}
       {previewGallery.length > 0 && (
-        <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
+        <PageContainer className="pb-16 mist-wash" maxWidthClassName="max-w-7xl" paddedTop={false}>
           <Reveal>
             <div className="flex justify-between items-end mb-6">
-              <h2 className="font-cinzel text-3xl sm:text-4xl text-accent">Culture</h2>
+              <Title as="h2" variant="section" text="Culture" />
               <Link to="/gallery" className="text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">
                 Gallery →
               </Link>
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
               {previewGallery.map((url) => (
-                <div key={url} className="aspect-4/3 overflow-hidden bg-primary">
-                  <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                </div>
+                <SealFrame key={url} size="sm" className="aspect-4/3">
+                  <div className="h-full w-full overflow-hidden bg-primary">
+                    <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />
+                  </div>
+                </SealFrame>
               ))}
             </div>
           </Reveal>
@@ -608,21 +624,23 @@ export default function Home() {
       {alumniHighlights.length > 0 && (
         <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
           <Reveal>
-            <h2 className="font-cinzel text-3xl sm:text-4xl text-accent">Alumni</h2>
+            <Title as="h2" variant="section" text="Alumni" />
             <p className="mt-2 text-text-secondary max-w-xl">Brothers who paved the way — still part of the family.</p>
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
               {alumniHighlights.map((b) => (
                 <Link
                   key={b.lineName}
                   to={`/brothers#${encodeURIComponent(b.lineName)}`}
-                  className="flex gap-4 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                  className="group flex gap-4 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                 >
-                  <img
-                    src={images[b.lineName]}
-                    alt={b.getFullName()}
-                    className="w-16 h-20 object-cover bg-primary shrink-0"
-                    loading="lazy"
-                  />
+                  <SealFrame size="sm" className="w-16 h-20 shrink-0">
+                    <img
+                      src={images[b.lineName]}
+                      alt={b.getFullName()}
+                      className="w-full h-full object-cover bg-primary"
+                      loading="lazy"
+                    />
+                  </SealFrame>
                   <div>
                     <p className="font-cinzel text-accent">&quot;{b.lineName}&quot;</p>
                     <p className="text-sm text-text-secondary">{b.firstName} {b.lastName}</p>
@@ -637,7 +655,7 @@ export default function Home() {
 
       <PageContainer className="pb-20" maxWidthClassName="max-w-7xl" paddedTop={false}>
         <Reveal>
-          <InstagramStrip />
+          <InstagramStrip thumbs={previewGallery} />
         </Reveal>
       </PageContainer>
     </div>

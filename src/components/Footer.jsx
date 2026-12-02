@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
 import DragonSeal from "./DragonSeal"
+import FlagBar from "./FlagBar"
 
 const socials = [
   { name: "Instagram", href: "https://www.instagram.com/utklphie/" },
@@ -17,11 +18,14 @@ const chapterLinks = [
 
 export default function Footer() {
   return (
-    <footer className="relative z-10 mt-auto border-t border-tertiary/20 bg-primary/80">
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 py-10 sm:py-12 grid grid-cols-1 sm:grid-cols-3 gap-8 text-text-secondary">
+    <footer className="relative z-10 mt-auto border-t border-tertiary/15 bg-primary/90">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 pt-6 pb-2">
+        <FlagBar className="mb-6" widthClassName="w-16 sm:w-24" animate={false} />
+      </div>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-8 pb-10 sm:pb-12 grid grid-cols-1 sm:grid-cols-3 gap-8 text-text-secondary">
         <div>
           <div className="flex items-center gap-3">
-            <DragonSeal size={40} className="shrink-0" />
+            <DragonSeal size={40} className="shrink-0 seal-stamp" />
             <p className="font-cinzel text-2xl text-text-primary">ΛΦΕ</p>
           </div>
           <p className="mt-2 text-sm sm:text-base">
@@ -36,7 +40,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="font-cinzel text-lg text-text-primary mb-3">Chapter</p>
+          <p className="text-lg text-text-primary mb-3 font-medium">Chapter</p>
           <ul className="space-y-2">
             {chapterLinks.map((link) => (
               <li key={link.path}>
@@ -52,7 +56,7 @@ export default function Footer() {
         </div>
 
         <div>
-          <p className="font-cinzel text-lg text-text-primary mb-3">Follow Us</p>
+          <p className="text-lg text-text-primary mb-3 font-medium">Follow Us</p>
           <ul className="space-y-2">
             {socials.map((s) => (
               <li key={s.name}>

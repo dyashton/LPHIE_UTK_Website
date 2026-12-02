@@ -1,6 +1,7 @@
 import Title from "../components/Title";
 import CustomSelect from "../components/Select";
 import FamilyTreeCanvas from "../components/FamilyTreeCanvas";
+import FlagBar from "../components/FlagBar";
 import { useState, useEffect, useContext, useMemo, useCallback, useRef } from "react";
 import { BrothersContext } from "../providers/BrothersContext";
 import Papa from "papaparse";
@@ -269,7 +270,11 @@ export default function FamilyTree() {
 
     return (
         <PageContainer className="pb-10" maxWidthClassName="max-w-7xl">
-            <Title as="h1" text="Family Tree" />
+            <Title as="h1" variant="page" text="Family Tree" />
+            <FlagBar className="mt-6" />
+            <p className="mt-4 text-text-secondary max-w-2xl text-base sm:text-lg">
+                Big–little lineage across schools — the living map of how Beta Kappa connects to the national brotherhood.
+            </p>
 
             {status === "loading" && (
                 <p className="mt-6 text-text-secondary">Loading family tree…</p>
@@ -278,7 +283,7 @@ export default function FamilyTree() {
                 <p className="mt-6 text-text-secondary">Couldn’t load family tree data.</p>
             )}
 
-            <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+            <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
                     <CustomSelect
                         value={family}
@@ -328,29 +333,33 @@ export default function FamilyTree() {
                 </div>
 
                 <div className="flex flex-col gap-3 text-sm sm:text-base text-text-primary">
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         {UNIS.map((uni) => (
                             <button
                                 key={uni}
                                 type="button"
-                                className="flex items-center gap-2 text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                                className="inline-flex items-center gap-2 border border-tertiary/25 bg-primary/50 px-2.5 py-1.5 text-left hover:border-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                                 onMouseEnter={() => setHoverUni(uni)}
                                 onMouseLeave={() => setHoverUni("")}
                                 onFocus={() => setHoverUni(uni)}
                                 onBlur={() => setHoverUni("")}
                             >
-                                <div className={`w-3.5 h-3.5 ${uniSwatch[uni]}`} />
+                                <div className={`w-2.5 h-2.5 ${uniSwatch[uni]}`} />
                                 <span>{uni}</span>
                             </button>
                         ))}
                     </div>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <div className="flex flex-wrap items-center gap-2">
                         {FAMILIES.map((fam) => (
                             <button
                                 key={fam}
                                 type="button"
                                 aria-pressed={family === fam}
-                                className={`flex items-center gap-2 text-left hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${family === fam ? "opacity-100 underline underline-offset-4 decoration-accent" : ""}`}
+                                className={`inline-flex items-center gap-2 border px-2.5 py-1.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 ${
+                                    family === fam
+                                        ? "border-accent/60 bg-accent/15"
+                                        : "border-tertiary/25 bg-primary/50 hover:border-accent/40"
+                                }`}
                                 onMouseEnter={() => setHoverFamily(fam)}
                                 onMouseLeave={() => setHoverFamily("")}
                                 onFocus={() => setHoverFamily(fam)}
@@ -360,7 +369,7 @@ export default function FamilyTree() {
                                 }
                             >
                                 <div
-                                    className={`w-3.5 h-3.5 ${FAMILY_ACCENT[fam]?.swatch || "bg-text-primary/30"}`}
+                                    className={`w-2.5 h-2.5 ${FAMILY_ACCENT[fam]?.swatch || "bg-text-primary/30"}`}
                                 />
                                 <span>{fam}</span>
                             </button>
@@ -386,7 +395,7 @@ export default function FamilyTree() {
                 </p>
             )}
 
-            <div className="h-[70vh] sm:h-[75vh] lg:h-[78vh] w-full mt-6 border border-tertiary/30 bg-primary/40">
+            <div className="h-[70vh] sm:h-[75vh] lg:h-[78vh] w-full mt-6 bg-primary/30 canvas-ink-fade overflow-hidden">
                 {status === "ok" && (
                     <FamilyTreeCanvas
                         treeData={treeData}

@@ -2,13 +2,15 @@
 @import "tailwindcss";
 
 :root {
-  --primary-color: #212121;
+  /* Cloud Seal Ceremonial — ink night, royal blue, white */
+  --primary-color: #16181C;
   --secondary-color: #5D646B;
   --tertiary-color: #ADB5BD;
   --accent-color: #4169E1;
-  --background-color: #272727;
-  --text-primary: #F2F3F4;
-  --text-secondary: #9C9C9C;
+  --background-color: #0E1116;
+  --text-primary: #F7F8FA;
+  --text-secondary: #9AA0A6;
+  --mist-color: color-mix(in srgb, var(--accent-color) 12%, transparent);
   --ut-orange: #FF8200;
   --ncsu-red: #CC0000;
   --unc-charlotte-green: #4F9D5D;
@@ -91,6 +93,55 @@ html {
 .fade-image {
   -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 0) 100%);
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 0) 100%);
+}
+
+/* Soft blue-white mist wash between ceremonial sections */
+.mist-wash {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 0%,
+    color-mix(in srgb, var(--accent-color) 14%, transparent) 0%,
+    transparent 70%
+  );
+}
+
+.seal-stamp {
+  opacity: 0.55;
+  filter: grayscale(0.15) contrast(1.05);
+}
+
+.class-scroll-header {
+  position: relative;
+  padding-block: 0.75rem 0.5rem;
+}
+
+.class-scroll-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 -1rem;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--accent-color) 18%, transparent) 0%,
+    transparent 55%
+  );
+  opacity: 0.9;
+}
+
+.canvas-ink-fade {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 12px,
+    #000 calc(100% - 12px),
+    transparent 100%
+  );
 }
 
 .sr-only {
@@ -185,86 +236,3 @@ html {
   overflow: visible !important;
 }
 
-/* Nav accent: one full-height gradient; wave mask only cuts the bottom edge (no seam) */
-.nav-accent {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.nav-accent__layer {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.nav-accent__track {
-  position: absolute;
-  inset: 0;
-  width: 200%;
-  height: 100%;
-  background: linear-gradient(
-    to bottom,
-    color-mix(in srgb, var(--accent-color) 70%, transparent) 0%,
-    color-mix(in srgb, var(--accent-color) 25%, transparent) 50%,
-    transparent 100%
-  );
-  /*
-    Composite mask: solid rect for everything above the wave band + wavy bottom.
-    Both pieces share the same paint, so there's no horizontal join line.
-  */
-  -webkit-mask-image:
-    linear-gradient(#000 0%, #000 calc(100% - 56px), transparent calc(100% - 56px)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 56' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H240V28C200 4 160 4 120 28S40 52 0 28Z M240 0H480V28C440 4 400 4 360 28S280 52 240 28Z'/%3E%3C/svg%3E");
-  mask-image:
-    linear-gradient(#000 0%, #000 calc(100% - 56px), transparent calc(100% - 56px)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 56' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H240V28C200 4 160 4 120 28S40 52 0 28Z M240 0H480V28C440 4 400 4 360 28S280 52 240 28Z'/%3E%3C/svg%3E");
-  -webkit-mask-size: 100% 100%, 100% 56px;
-  mask-size: 100% 100%, 100% 56px;
-  -webkit-mask-position: 0 0, 0 100%;
-  mask-position: 0 0, 0 100%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-composite: source-over;
-  mask-composite: add;
-  will-change: transform;
-}
-
-.nav-accent__layer--back {
-  opacity: 0.45;
-}
-
-.nav-accent__layer--back .nav-accent__track {
-  -webkit-mask-image:
-    linear-gradient(#000 0%, #000 calc(100% - 56px), transparent calc(100% - 56px)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 56' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H240V30C205 6 155 6 120 30S35 54 0 30Z M240 0H480V30C445 6 395 6 360 30S275 54 240 30Z'/%3E%3C/svg%3E");
-  mask-image:
-    linear-gradient(#000 0%, #000 calc(100% - 56px), transparent calc(100% - 56px)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 56' preserveAspectRatio='none'%3E%3Cpath fill='%23fff' d='M0 0H240V30C205 6 155 6 120 30S35 54 0 30Z M240 0H480V30C445 6 395 6 360 30S275 54 240 30Z'/%3E%3C/svg%3E");
-  animation: nav-wave-flow 8s linear infinite;
-}
-
-.nav-accent__layer--front {
-  opacity: 0.85;
-}
-
-.nav-accent__layer--front .nav-accent__track {
-  animation: nav-wave-flow 5.5s linear infinite reverse;
-}
-
-@keyframes nav-wave-flow {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav-accent__track {
-    animation: none !important;
-  }
-}

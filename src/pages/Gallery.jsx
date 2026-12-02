@@ -5,6 +5,8 @@ import PageContainer from "../components/PageContainer"
 import Reveal from "../components/Reveal"
 import InstagramStrip from "../components/InstagramStrip"
 import GalleryLightbox from "../components/GalleryLightbox"
+import FlagBar from "../components/FlagBar"
+import SealFrame from "../components/SealFrame"
 import { BrothersContext } from "../providers/BrothersContext"
 import { partitionGallery } from "../utils/galleryMeta"
 
@@ -38,36 +40,43 @@ export default function Gallery() {
 
   return (
     <PageContainer className="pb-20" maxWidthClassName="max-w-7xl">
-      <Title as="h1" text="Gallery" />
+      <Title as="h1" variant="page" text="Gallery" />
+      <FlagBar className="mt-6" />
 
       {images.length === 0 ? (
         <p className="mt-10 text-text-secondary">Loading photos…</p>
       ) : (
         <>
-          {/* Cinematic featured band */}
           {hero ? (
             <Reveal className="mt-10">
               <div className="flex flex-col gap-3 sm:gap-4">
-                <button
-                  type="button"
-                  className="group relative w-full overflow-hidden bg-primary aspect-16/9 lg:aspect-21/9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                  onClick={() => setActive(hero.index)}
-                  aria-label="Open featured gallery photo"
-                >
-                  <MotionImg
-                    src={hero.url}
-                    alt=""
-                    className="h-full w-full object-cover"
-                    initial={reduced ? false : { opacity: 0, scale: 1.04 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : { duration: 0.9, ease: "easeOut" }
-                    }
-                  />
-                  <span className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/45 via-transparent to-transparent opacity-80 transition-opacity duration-500 group-hover:opacity-95" />
-                </button>
+                <SealFrame className="w-full">
+                  <button
+                    type="button"
+                    className="relative w-full overflow-hidden bg-primary aspect-16/9 lg:aspect-21/9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                    onClick={() => setActive(hero.index)}
+                    aria-label="Open featured gallery photo"
+                  >
+                    <MotionImg
+                      src={hero.url}
+                      alt={hero.caption || ""}
+                      className="h-full w-full object-cover"
+                      initial={reduced ? false : { opacity: 0, scale: 1.04 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={
+                        reduced
+                          ? { duration: 0 }
+                          : { duration: 0.9, ease: "easeOut" }
+                      }
+                    />
+                    <span className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/55 via-transparent to-transparent opacity-80" />
+                    {hero.caption ? (
+                      <span className="pointer-events-none absolute bottom-4 left-4 sm:bottom-6 sm:left-6 font-cinzel text-text-primary text-sm sm:text-base tracking-wide">
+                        {hero.caption}
+                      </span>
+                    ) : null}
+                  </button>
+                </SealFrame>
 
                 {filmstrip.length > 0 ? (
                   <div
@@ -75,20 +84,30 @@ export default function Gallery() {
                     aria-label="Featured photos"
                   >
                     {filmstrip.map((item) => (
-                      <button
+                      <SealFrame
                         key={item.url}
-                        type="button"
-                        className="group relative shrink-0 snap-start overflow-hidden bg-primary w-[min(72vw,20rem)] sm:w-[min(40vw,22rem)] aspect-4/3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
-                        onClick={() => setActive(item.index)}
-                        aria-label={`Open gallery photo ${item.index + 1}`}
+                        size="sm"
+                        className="shrink-0 snap-start w-[min(72vw,20rem)] sm:w-[min(40vw,22rem)]"
                       >
-                        <img
-                          src={item.url}
-                          alt=""
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                      </button>
+                        <button
+                          type="button"
+                          className="group relative w-full overflow-hidden bg-primary aspect-4/3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
+                          onClick={() => setActive(item.index)}
+                          aria-label={item.caption || `Open gallery photo ${item.index + 1}`}
+                        >
+                          <img
+                            src={item.url}
+                            alt={item.caption || ""}
+                            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            loading="lazy"
+                          />
+                          {item.caption ? (
+                            <span className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/70 to-transparent px-3 py-2 text-left text-xs text-text-primary">
+                              {item.caption}
+                            </span>
+                          ) : null}
+                        </button>
+                      </SealFrame>
                     ))}
                   </div>
                 ) : null}
@@ -96,7 +115,6 @@ export default function Gallery() {
             </Reveal>
           ) : null}
 
-          {/* Bento mosaic — remaining photos */}
           {mosaic.length > 0 ? (
             <div className="mt-12 sm:mt-16 grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:auto-rows-[minmax(10rem,auto)]">
               {mosaic.map((item, i) => (
@@ -109,15 +127,20 @@ export default function Gallery() {
                     type="button"
                     className="group relative h-full w-full min-h-[10rem] overflow-hidden bg-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
                     onClick={() => setActive(item.index)}
-                    aria-label={`Open gallery photo ${item.index + 1}`}
+                    aria-label={item.caption || `Open gallery photo ${item.index + 1}`}
                   >
                     <img
                       src={item.url}
-                      alt=""
+                      alt={item.caption || ""}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       loading="lazy"
                     />
                     <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-0 bg-accent transition-transform duration-300 group-hover:scale-x-100" />
+                    {item.caption ? (
+                      <span className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-1 opacity-0 bg-linear-to-t from-black/75 to-transparent px-2 py-2 text-left text-[0.65rem] sm:text-xs text-text-primary transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+                        {item.caption}
+                      </span>
+                    ) : null}
                   </button>
                 </Reveal>
               ))}
@@ -127,7 +150,7 @@ export default function Gallery() {
       )}
 
       <Reveal className="mt-14">
-        <InstagramStrip />
+        <InstagramStrip thumbs={images.slice(0, 5)} />
       </Reveal>
 
       <GalleryLightbox

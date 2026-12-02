@@ -7,16 +7,25 @@ import { Link } from "react-router-dom"
 import PageContainer from "../components/PageContainer"
 import InstagramStrip from "../components/InstagramStrip"
 import Reveal from "../components/Reveal"
+import FlagBar from "../components/FlagBar"
+import FormPanel from "../components/FormPanel"
+import SealFrame from "../components/SealFrame"
 
 const MotionDiv = motion.div;
 
 function displayRushEvents(events) {
-    return events.map((event, index) => (
-        <div key={index} className="rush-event mb-8 relative">
-            <h3 className="text-lg sm:text-2xl font-bold">{event.date} - {event.title}</h3>
-            <p className="mt-2 text-base sm:text-lg">{event.description}</p>
-        </div>
-    ));
+    return (
+        <ol className="relative border-l border-secondary/60 ml-1.5 space-y-8 mt-2">
+            {events.map((event, index) => (
+                <li key={index} className="relative pl-6">
+                    <span className="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-accent" aria-hidden />
+                    <p className="text-xs sm:text-sm text-text-secondary tracking-wide">{event.date}</p>
+                    <h3 className="mt-1 text-lg sm:text-2xl text-text-primary font-medium">{event.title}</h3>
+                    <p className="mt-2 text-base sm:text-lg text-text-secondary">{event.description}</p>
+                </li>
+            ))}
+        </ol>
+    );
 }
 
 function OffSeasonStory() {
@@ -110,37 +119,10 @@ export default function Rush() {
         return () => clearInterval(interval);
     }, [rushImages, reducedMotion]);
 
-    // Brief hero beat, then glide to the interest form
-    // ponytail: native behavior:"smooth" jumps with body { overflow-x:hidden } — rAF ease instead
-    useEffect(() => {
-        if (reducedMotion) return;
-        let raf = 0;
-        const t = setTimeout(() => {
-            const el = document.getElementById("interest-form");
-            if (!el) return;
-            const startY = window.scrollY;
-            const targetY = Math.max(0, startY + el.getBoundingClientRect().top - 80);
-            const dist = targetY - startY;
-            if (Math.abs(dist) < 2) return;
-            const duration = 900;
-            const start = performance.now();
-            const easeOut = (x) => 1 - (1 - x) ** 3;
-            const step = (now) => {
-                const p = Math.min(1, (now - start) / duration);
-                window.scrollTo(0, startY + dist * easeOut(p));
-                if (p < 1) raf = requestAnimationFrame(step);
-            };
-            raf = requestAnimationFrame(step);
-        }, 700);
-        return () => {
-            clearTimeout(t);
-            cancelAnimationFrame(raf);
-        };
-    }, [reducedMotion]);
-
     const heroImageUrl = Array.isArray(rushImages) && rushImages.length ? rushImages[imgIndex % rushImages.length] : null;
     const offSeason = status === "ok" && upcomingRushEvents.length === 0;
     const cultureStrip = (galleryImages || []).slice(0, 4);
+    const nextDate = !offSeason && upcomingRushEvents[0]?.date;
 
     return (
         <div className="w-full min-h-dvh relative bg-background">
@@ -168,12 +150,18 @@ export default function Rush() {
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 sm:h-48 bg-linear-to-t from-background via-background/80 to-transparent" />
 
                 <PageContainer className="relative z-20">
-                    <Title as="h1" text="Rush" />
+                    <Title as="h1" variant="page" text="Rush" />
+                    <FlagBar className="mt-6" />
+                    {nextDate && (
+                        <p className="mt-6 font-cinzel text-text-primary/90 text-lg sm:text-xl tracking-wide drop-shadow-[0_2px_8px_rgba(0,0,0,0.6)]">
+                            Next: {nextDate}
+                        </p>
+                    )}
                 </PageContainer>
             </div>
 
             <PageContainer className="relative z-30 -mt-14 sm:-mt-20 md:-mt-24 pb-16">
-                <Title as="h2" className="!text-2xl sm:!text-4xl lg:!text-5xl" text={offSeason ? "Between Rush Cycles" : "Upcoming Rush Events"} />
+                <Title as="h2" variant="section" text={offSeason ? "Between Rush Cycles" : "Upcoming Rush Events"} />
                 <div className="rush-events mt-5 sm:mt-7">
                     {status === "loading" && <p className="text-text-secondary">Loading rush events…</p>}
                     {status === "error" && <p className="text-text-secondary">Couldn’t load rush events.</p>}
@@ -183,12 +171,12 @@ export default function Rush() {
 
                 {offSeason && cultureStrip.length > 0 && (
                     <Reveal className="mt-12">
-                        <h3 className="font-cinzel text-2xl text-accent mb-4">Chapter culture</h3>
-                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        <Title as="h3" variant="ritual" className="mb-4" text="Chapter culture" />
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                             {cultureStrip.map((url) => (
-                                <div key={url} className="aspect-square overflow-hidden bg-primary">
-                                    <img src={url} alt="" className="h-full w-full object-cover" loading="lazy" />
-                                </div>
+                                <SealFrame key={url} size="sm" className="aspect-square">
+                                    <img src={url} alt="" className="h-full w-full object-cover bg-primary" loading="lazy" />
+                                </SealFrame>
                             ))}
                         </div>
                         <Link to="/gallery" className="mt-4 inline-block text-accent underline underline-offset-4">
@@ -198,12 +186,12 @@ export default function Rush() {
                 )}
 
                 <div id="interest-form">
-                    <Reveal className="mt-12">
-                        <Title as="h2" className="!text-2xl sm:!text-4xl lg:!text-5xl mb-4" text="Interest Form" />
+                    <Reveal className="mt-14">
+                        <Title as="h2" variant="section" className="mb-3" text="Interest Form" />
                         <p className="text-base sm:text-lg text-text-secondary max-w-2xl">
-                            Interested in learning more? Fill out this form and stay updated on our upcoming events and recruitment activities.
+                            An invitation to stay close — fill this out and we&apos;ll keep you updated on recruitment and chapter events.
                         </p>
-                        <div className="w-full mt-6 border border-tertiary/40 bg-primary/60">
+                        <FormPanel className="mt-6" label="Beta Kappa · Interest">
                             <iframe
                                 title="UTK Lambda Phi Epsilon Interest Form"
                                 src="https://docs.google.com/forms/d/e/1FAIpQLSdZYdswAKEQ92Bd6MVgTaOpZeQZBjp_JHBERZ8n-EhL0jQD5A/viewform?embedded=true"
@@ -211,7 +199,7 @@ export default function Rush() {
                             >
                                 Loading…
                             </iframe>
-                        </div>
+                        </FormPanel>
                         <p className="mt-4 text-text-secondary">
                             Prefer to open it separately?{" "}
                             <a
@@ -228,7 +216,7 @@ export default function Rush() {
                 </div>
 
                 <Reveal className="mt-12">
-                    <InstagramStrip />
+                    <InstagramStrip thumbs={cultureStrip} />
                 </Reveal>
             </PageContainer>
         </div>

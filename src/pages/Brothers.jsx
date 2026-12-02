@@ -302,7 +302,7 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
             className={`group relative ${portraitW} ${heightClass} shrink-0`}
         >
             <MotionDiv
-                className={`brother-card absolute top-0 ${cardAnchor} ${heightClass} bg-primary border-accent border-2 rounded-md overflow-hidden cursor-pointer ${isExtended ? "z-30" : "z-10 hover:z-20"}`}
+                className={`brother-card absolute top-0 ${cardAnchor} ${heightClass} bg-primary border border-accent/30 rounded-sm overflow-hidden cursor-pointer ${isExtended ? "z-30 border-accent/45" : "z-10 hover:z-20"}`}
                 initial={false}
                 animate={{
                     width: isExtended ? `${cardRem + detailsRem}rem` : `${cardRem}rem`,
@@ -325,7 +325,7 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
                     setExtendedBrother(brother.lineName);
                     window.history.replaceState(null, "", `#${encodeURIComponent(brother.lineName)}`);
                 }}
-                whileHover={{ borderColor: "#F2F3F4" }}
+                whileHover={{ borderColor: "rgba(65, 105, 225, 0.55)" }}
             >
                 <MotionDiv
                     key="front"
@@ -424,11 +424,13 @@ const CLASS_SECTIONS = [
     { key: "Iota", title: "Iota Itachi Class" },
 ]
 
-function BrotherSection({ title, list, images, jumpToBrother, extendedBrother, setExtendedBrother, onDeveloperOpen, isMobile }) {
+function BrotherSection({ title, list, images, jumpToBrother, extendedBrother, setExtendedBrother, onDeveloperOpen, isMobile, scrollHeader = false }) {
     if (!list.length) return null
     return (
         <div className="w-full h-fit mt-12">
-            <Title as="h2" text={title} />
+            <div className={scrollHeader ? "class-scroll-header" : ""}>
+                <Title as="h2" variant={scrollHeader ? "ritual" : "section"} text={title} />
+            </div>
             <div className="w-full h-full flex flex-wrap justify-start items-start gap-4 sm:gap-8 pt-6 sm:pt-8 overflow-visible">
                 {list.map((brother) => (
                     <BrotherCard
@@ -541,7 +543,7 @@ export default function Brothers() {
         }
     };
 
-    const selectClass = "bg-primary border border-tertiary/40 text-text-primary rounded-sm px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
+    const selectClass = "bg-primary/80 border border-accent/35 text-text-primary rounded-sm px-3 py-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60";
     const sectionProps = {
         images,
         jumpToBrother,
@@ -553,9 +555,10 @@ export default function Brothers() {
 
     return (
         <PageContainer className="pb-20" maxWidthClassName="max-w-7xl">
-            <Title as="h1" text="Brothers" />
+            <Title as="h1" variant="page" text="Brothers" />
+            <div className="mt-6 h-px w-16 sm:w-24 bg-text-primary/90" aria-hidden />
 
-            <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center">
+            <div className="mt-8 flex flex-col sm:flex-row flex-wrap gap-3 sm:items-center border border-tertiary/20 bg-primary/40 p-3 sm:p-4">
                 <label className="sr-only" htmlFor="brother-search">Search brothers</label>
                 <input
                     id="brother-search"
@@ -573,12 +576,12 @@ export default function Brothers() {
                 <select id="class-filter" className={selectClass} value={classFilter} onChange={(e) => setClassFilter(e.target.value)}>
                     {classes.map((c) => <option key={c} value={c}>{c === "All" ? "All Classes" : c}</option>)}
                 </select>
-                <label className="inline-flex items-center gap-2 text-sm text-text-secondary cursor-pointer">
+                <label className="inline-flex items-center gap-2 text-sm text-text-secondary cursor-pointer px-1">
                     <input
                         type="checkbox"
                         checked={boardOnly}
                         onChange={(e) => setBoardOnly(e.target.checked)}
-                        className="accent-[var(--accent-color)]"
+                        className="accent-[var(--accent-color)] h-4 w-4"
                     />
                     Board only
                 </label>
@@ -598,6 +601,7 @@ export default function Brothers() {
                     key={key}
                     title={title}
                     list={filtered.filter((b) => b.crossingClass === key)}
+                    scrollHeader
                     {...sectionProps}
                 />
             ))}

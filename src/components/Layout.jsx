@@ -13,7 +13,7 @@ export default function Layout({ children }) {
                     backgroundRepeat: 'no-repeat',
                     backgroundPosition: 'center',
                     backgroundSize: 'clamp(220px, 55vw, 520px)',
-                    opacity: 0.12
+                    opacity: 0.07
                 }}
                 aria-hidden="true"
             />
