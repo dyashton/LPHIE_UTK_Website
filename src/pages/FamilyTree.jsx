@@ -272,9 +272,6 @@ export default function FamilyTree() {
         <PageContainer className="pb-10" maxWidthClassName="max-w-7xl">
             <Title as="h1" variant="page" text="Family Tree" />
             <FlagBar className="mt-6" />
-            <p className="mt-4 text-text-secondary max-w-2xl text-base sm:text-lg">
-                Big–little lineage across schools — the living map of how Beta Kappa connects to the national brotherhood.
-            </p>
 
             {status === "loading" && (
                 <p className="mt-6 text-text-secondary">Loading family tree…</p>

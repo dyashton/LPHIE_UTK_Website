@@ -13,6 +13,16 @@ const GALLERY_META = {
   "lfe-piggie-back": { featured: false, caption: "Rush" },
   "lfe-spin-wheel": { featured: false, caption: "Rush events" },
   "54466818033_4806678e7b_o": { featured: false, caption: "Chapter event" },
+  "rock-painting": { featured: true, caption: "Painting The Rock" },
+  "charter-certificate": { featured: true, caption: "The chapter charter" },
+  "charter-ceremony": { featured: false, caption: "Charter ceremony" },
+  "charter-jerseys": { featured: false, caption: "Line numbers" },
+  "service-day": { featured: false, caption: "Community service" },
+  "tennessee-sign": { featured: false, caption: "Brotherhood on campus" },
+  "mixer-group": { featured: false, caption: "Greek mixer" },
+  "jersey-numbers": { featured: false, caption: "Line jerseys" },
+  "blue-polos": { featured: false, caption: "Chapter photo" },
+  "letters-four": { featured: false, caption: "Brothers in letters" },
 }
 
 /** @param {string} noExt filename without extension */

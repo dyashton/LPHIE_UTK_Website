@@ -346,6 +346,15 @@ Portraits. No floating cards.
 
 Instead: large portrait, name, office, short paragraph.
 
+### Register
+
+The chapter numbers its brothers and confers a line name on each. The site shows that record in conferral order instead of as a wall of profile cards.
+
+- One entry per brother, grouped by era (crossing class), ordered by line number.
+- Era heading: class title in Plex, then "Crossed {date}" taken from the timeline dataset.
+- Executive Board sits first, ranked President, IVP, EVP, Secretary, Treasurer; Active Brothers follow, by line number. Both repeat entries from the eras below, which own the deep-link ids.
+- The timeline uses the same eras: each crossing class opens one; earlier events fall under Origins.
+
 ### Family Tree
 
 This is the only page allowed to use UT orange.

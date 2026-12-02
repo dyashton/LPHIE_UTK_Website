@@ -1,9 +1,11 @@
 import Title from "../components/Title"
 import PageContainer from "../components/PageContainer"
-import PortraitCornerTicks from "../components/PortraitCornerTicks"
 import { motion, AnimatePresence } from "framer-motion"
 import { useState, useContext, useRef, useEffect, useMemo } from "react"
 import { BrothersContext } from "../providers/BrothersContext"
+import SealLoading from "../components/SealLoading"
+import { HoverFretFrame } from "../components/FretFrame"
+import { ERAS, useCrossingDates } from "../utils/eras"
 
 const MotionDiv = motion.div;
 const MotionImg = motion.img;
@@ -260,12 +262,12 @@ const fadeMaskRight = {
     },
 };
 
-function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExtendedBrother, onDeveloperOpen, isMobile }) {
+function BrotherCard({ brother, entryKey, domId, images, jumpToBrother, extendedBrother, setExtendedBrother, onDeveloperOpen, isMobile }) {
     const firstName = brother.firstName
     const lastName = brother.lastName;
     const imgSrc = images?.[brother.lineName] || null;
     const isDeveloper = brother.lineName === DEVELOPER_LINE_NAME;
-    const isExtended = extendedBrother === brother.lineName;
+    const isExtended = extendedBrother === entryKey;
     const footprintRef = useRef(null);
     // Prefer expanding left (details on left); flip right when there isn't room.
     const [expandRight, setExpandRight] = useState(false);
@@ -298,7 +300,7 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
         // Fixed layout footprint; visual card overlays neighbors when expanded.
         <div
             ref={footprintRef}
-            id={brother.lineName}
+            id={domId}
             className={`group relative ${portraitW} ${heightClass} shrink-0`}
         >
             <MotionDiv
@@ -322,7 +324,7 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
                     }
                     const rect = footprintRef.current?.getBoundingClientRect();
                     setExpandRight(rect ? rect.left < detailsPx + 16 : false);
-                    setExtendedBrother(brother.lineName);
+                    setExtendedBrother(entryKey);
                     window.history.replaceState(null, "", `#${encodeURIComponent(brother.lineName)}`);
                 }}
                 whileHover={{ borderColor: "rgba(65, 105, 225, 0.55)" }}
@@ -331,11 +333,11 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
                     key="front"
                     className={`rounded-xl ${portraitW} h-full absolute top-0 ${portraitSide}`}
                 >
-                    <div className="absolute w-full h-8 sm:h-10 top-0 left-0 bg-linear-to-b from-[rgba(33,33,33,1.5)] to-[rgba(0,0,0,0)] z-5">
-                        <div className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 text-sm sm:text-xl text-text-primary outlined-text font-cinzel font-bold select-none pointer-events-none z-5">
+                    <div className="absolute w-full h-9 sm:h-12 top-0 left-0 bg-linear-to-b from-[rgba(33,33,33,1.5)] to-[rgba(0,0,0,0)] z-5">
+                        <div className={`absolute top-1 right-3 sm:top-2 sm:right-6 text-sm sm:text-xl text-text-primary outlined-text font-cinzel font-bold select-none pointer-events-none z-5`}>
                             {brother.lineNumber}
                         </div>
-                        <div className="absolute top-1 left-1 sm:top-1.5 sm:left-1.5 w-3/4 text-[0.6rem] sm:text-sm text-text-primary font-cinzel font-bold select-none pointer-events-none z-5">
+                        <div className="absolute top-1 left-3 sm:top-2 sm:left-6 w-2/3 text-[0.6rem] sm:text-sm text-text-primary font-cinzel font-bold select-none pointer-events-none z-5">
                             {brother.position}
                         </div>
                     </div>
@@ -356,7 +358,6 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
                             </div>
                         </div>
                     )}
-                    <PortraitCornerTicks size={isMobile ? "sm" : "md"} />
                     <div className="relative z-10 h-full flex flex-col items-center justify-end px-1 sm:px-3 bg-linear-to-b from-[rgba(0,0,0,0)] to-[rgba(33,33,33,1.5)] text-text-primary pb-1.5 sm:pb-3">
                         <div className="brother-position text-[0.65rem] sm:text-sm font-medium w-full leading-tight sm:leading-snug">{firstName}{" "}
                             <span className="text-accent font-cinzel">"{brother.lineName}"</span>{" "}
@@ -407,35 +408,41 @@ function BrotherCard({ brother, images, jumpToBrother, extendedBrother, setExten
                     )}
                 </AnimatePresence>
             </MotionDiv>
+            <MotionDiv
+                className={`pointer-events-none absolute top-0 ${cardAnchor} ${heightClass} ${isExtended ? "z-30" : "z-10 group-hover:z-20"}`}
+                initial={false}
+                animate={{ width: isExtended ? `${cardRem + detailsRem}rem` : `${cardRem}rem` }}
+                transition={{ duration: 0.5, ease: "easeInOut" }}
+            >
+                <HoverFretFrame lit={isExtended} seed={brother.lineName} />
+            </MotionDiv>
         </div>
     )
 }
 
-const CLASS_SECTIONS = [
-    { key: "Charter", title: "Charter Command Class" },
-    { key: "Alpha", title: "Alpha Avatar Class" },
-    { key: "Beta", title: "Beta Bankai Class" },
-    { key: "Gamma", title: "Gamma Ga Kill Class" },
-    { key: "Delta", title: "Delta Doraemon Class" },
-    { key: "Epsilon", title: "Epsilon Evangelion Class" },
-    { key: "Zeta", title: "Zeta Z-Fighter Class" },
-    { key: "Eta", title: "Eta Edgerunner Class" },
-    { key: "Theta", title: "Theta Titan Class" },
-    { key: "Iota", title: "Iota Itachi Class" },
-]
+const OFFICE_ORDER = ["President", "Internal Vice President", "External Vice President", "Secretary", "Treasurer"];
+const officeRank = (position) => {
+    const i = OFFICE_ORDER.indexOf(position);
+    return i === -1 ? OFFICE_ORDER.length : i;
+};
+const byLineNumber = (a, b) => (Number(a.lineNumber) || 0) - (Number(b.lineNumber) || 0);
 
-function BrotherSection({ title, list, images, jumpToBrother, extendedBrother, setExtendedBrother, onDeveloperOpen, isMobile, scrollHeader = false }) {
+/** scope "era" owns each brother's deep-link id; "board" and "active" repeat brothers without one. */
+function BrotherSection({ id, title, subtitle, scope, list, images, jumpToBrother, extendedBrother, setExtendedBrother, onDeveloperOpen, isMobile, eraHeader = false }) {
     if (!list.length) return null
     return (
-        <div className="w-full h-fit mt-12">
-            <div className={scrollHeader ? "class-scroll-header" : ""}>
-                <Title as="h2" variant={scrollHeader ? "ritual" : "section"} text={title} />
+        <section id={id} className="w-full h-fit mt-12 scroll-mt-28">
+            <div className={eraHeader ? "class-scroll-header" : ""}>
+                <Title as="h2" variant="section" text={title} />
+                {subtitle && <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>}
             </div>
             <div className="w-full h-full flex flex-wrap justify-start items-start gap-4 sm:gap-8 pt-6 sm:pt-8 overflow-visible">
                 {list.map((brother) => (
                     <BrotherCard
                         key={brother.getFullName()}
                         brother={brother}
+                        entryKey={`${scope}:${brother.lineName}`}
+                        domId={scope === "era" ? brother.lineName : undefined}
                         images={images}
                         jumpToBrother={jumpToBrother}
                         extendedBrother={extendedBrother}
@@ -445,12 +452,13 @@ function BrotherSection({ title, list, images, jumpToBrother, extendedBrother, s
                     />
                 ))}
             </div>
-        </div>
+        </section>
     )
 }
 
 export default function Brothers() {
     const { brothers, images, loading, error } = useContext(BrothersContext);
+    const crossingDates = useCrossingDates();
     const [extendedBrother, setExtendedBrother] = useState(null);
     const [developerBrother, setDeveloperBrother] = useState(null);
     const isMobile = useIsMobileCard();
@@ -477,10 +485,17 @@ export default function Brothers() {
         const raw = window.location.hash.replace(/^#/, "");
         if (!raw) return;
         const lineName = decodeURIComponent(raw);
+        if (lineName.startsWith("era-")) {
+            const t = setTimeout(() => {
+                const el = document.getElementById(lineName);
+                if (el) window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - 112), behavior: "smooth" });
+            }, 0);
+            return () => clearTimeout(t);
+        }
         const exists = brothers.some((b) => b.lineName === lineName);
         if (!exists) return;
         const t = setTimeout(() => {
-            setExtendedBrother(lineName);
+            setExtendedBrother(`era:${lineName}`);
             const el = document.getElementById(lineName);
             if (!el) return;
             const rect = el.getBoundingClientRect();
@@ -496,7 +511,7 @@ export default function Brothers() {
     }, [brothers]);
 
     const classes = useMemo(() => {
-        return ["All", ...CLASS_SECTIONS.map((c) => c.key)];
+        return ["All", ...ERAS.map((c) => c.key)];
     }, []);
 
     const filtered = useMemo(() => {
@@ -505,20 +520,20 @@ export default function Brothers() {
             if (b.position === "Inactive") return false;
             if (familyFilter !== "All" && b.family !== familyFilter) return false;
             if (classFilter !== "All" && b.crossingClass !== classFilter) return false;
-            if (boardOnly && (b.position === "Alumni" || b.position === "Active")) return false;
             if (!q) return true;
             const hay = `${b.firstName} ${b.lastName} ${b.lineName} ${b.major} ${b.hometown}`.toLowerCase();
             return hay.includes(q);
         });
-    }, [brothers, search, familyFilter, classFilter, boardOnly]);
+    }, [brothers, search, familyFilter, classFilter]);
 
-    const executiveBoard = filtered.filter(brother => (brother.position !== "Alumni" && brother.position !== "Active" && brother.position !== "Inactive"));
-    const activeBrothers = filtered.filter(brother => brother.position === "Active");
-    const alumniBrothers = filtered.filter(brother => brother.position === "Alumni");
+    const executiveBoard = filtered
+        .filter((b) => b.position !== "Alumni" && b.position !== "Active")
+        .sort((a, b) => officeRank(a.position) - officeRank(b.position) || byLineNumber(a, b));
+    const activeBrothers = filtered.filter((b) => b.position === "Active").sort(byLineNumber);
 
     const jumpToBrother = (brother) => {
         const lineName = brother.lineName;
-        setExtendedBrother(lineName);
+        setExtendedBrother(`era:${lineName}`);
         window.history.replaceState(null, "", `#${encodeURIComponent(lineName)}`);
 
         // ponytail: body { overflow-x: hidden } makes scrollIntoView({ behavior: "smooth" })
@@ -587,21 +602,25 @@ export default function Brothers() {
                 </label>
             </div>
 
-            {loading && <p className="mt-8 text-text-secondary">Loading brothers…</p>}
+            {loading && <SealLoading label="Loading brothers…" className="mt-8" />}
             {error && <p className="mt-8 text-text-secondary">Couldn’t load brothers: {error}</p>}
             {!loading && !error && filtered.length === 0 && (
                 <p className="mt-8 text-text-secondary">No brothers match these filters.</p>
             )}
 
-            <BrotherSection title="Executive Board" list={executiveBoard} {...sectionProps} />
-            <BrotherSection title="Active Brothers" list={activeBrothers} {...sectionProps} />
-            <BrotherSection title="Alumni Brothers" list={alumniBrothers} {...sectionProps} />
-            {CLASS_SECTIONS.map(({ key, title }) => (
+            <BrotherSection id="executive-board" title="Executive Board" scope="board" list={executiveBoard} {...sectionProps} />
+            {!boardOnly && (
+                <BrotherSection id="active-brothers" title="Active Brothers" scope="active" list={activeBrothers} {...sectionProps} />
+            )}
+            {!boardOnly && ERAS.map(({ key, title }) => (
                 <BrotherSection
                     key={key}
+                    id={`era-${key}`}
                     title={title}
-                    list={filtered.filter((b) => b.crossingClass === key)}
-                    scrollHeader
+                    subtitle={crossingDates[key] ? `Crossed ${crossingDates[key]}` : null}
+                    scope="era"
+                    list={filtered.filter((b) => b.crossingClass === key).sort(byLineNumber)}
+                    eraHeader
                     {...sectionProps}
                 />
             ))}

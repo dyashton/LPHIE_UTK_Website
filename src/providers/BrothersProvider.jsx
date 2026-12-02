@@ -4,6 +4,12 @@ import Brother from "../model/Brother";
 import { decodeURIEncodedString } from "../utils/utils";
 import { BrothersContext } from "./BrothersContext";
 
+// Chapter event photos (from @utklphie). Appended *after* home/rush so existing
+// timeline `imageIndex` values (which index into galleryImages) stay valid.
+const chapterImages = Object.values(
+    import.meta.glob("../assets/chapter/*.{png,jpg,jpeg}", { eager: true, import: "default" })
+);
+
 export default function BrothersProvider({ children }) {
     const [brothers, setBrothers] = useState([]);
     const [inactiveLineNames, setInactiveLineNames] = useState(() => new Set());
@@ -15,7 +21,7 @@ export default function BrothersProvider({ children }) {
     const cancelledRef = useRef(false);
 
     const galleryImages = useMemo(
-        () => [...(homeImages || []), ...(rushImages || [])],
+        () => [...(homeImages || []), ...(rushImages || []), ...chapterImages],
         [homeImages, rushImages]
     );
 

@@ -1,8 +1,8 @@
 /**
- * One-shot: rewrite src/assets/{portraits,home,rush} to web sizes.
+ * One-shot: rewrite src/assets/{portraits,home,rush,chapter} to web sizes.
  * Matches compressImage.js presets (portrait 900px/350KB, hero 1920px/750KB).
  *
- * Usage: node scripts/downsample-assets.mjs
+ * Usage: node scripts/downsample-assets.mjs [folder ...]   (no args = all folders)
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -16,6 +16,7 @@ const PRESETS = {
   portraits: { maxEdge: 900, maxBytes: 350 * 1024, quality: 82 },
   home: { maxEdge: 1920, maxBytes: 750 * 1024, quality: 85 },
   rush: { maxEdge: 1920, maxBytes: 750 * 1024, quality: 85 },
+  chapter: { maxEdge: 1920, maxBytes: 750 * 1024, quality: 85 },
 };
 
 const IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp"]);
@@ -79,7 +80,10 @@ function fmt(n) {
 async function main() {
   const summary = [];
 
+  // Optional folder args (e.g. `chapter`) limit the run so already-processed folders aren't re-encoded.
+  const only = process.argv.slice(2);
   for (const [folder, preset] of Object.entries(PRESETS)) {
+    if (only.length && !only.includes(folder)) continue;
     const dir = path.join(ROOT, folder);
     let files;
     try {

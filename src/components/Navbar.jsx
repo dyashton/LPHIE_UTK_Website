@@ -1,8 +1,10 @@
 import { Link, NavLink, useLocation } from "react-router-dom"
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion"
-import { useEffect, useId, useRef, useState } from "react"
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import FlagBar from "./FlagBar"
 import DragonSeal from "./DragonSeal"
+import { FretBracket } from "./FretFrame"
+import { FretDiamond } from "./FretDivider"
 
 /** Primary table of contents — book chapters */
 const primaryItems = [
@@ -24,14 +26,76 @@ const chapterItems = [
 const easePage = [0.22, 1, 0.36, 1]
 
 const linkBase =
-  "relative inline-block rounded-sm px-1.5 py-1 tracking-wide text-text-primary/80 hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+  "relative inline-block rounded-sm px-1.5 py-1 tracking-wide focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50"
+// Colour kept separate from linkBase: both in one class string, the white wins over text-accent.
+const linkIdle = "text-text-primary/80 hover:text-text-primary"
 
-function NavInkLink({ to, children, reduced }) {
+// Current-page marker: two stepped-fret corners (top-left, bottom-right) bracketing the link,
+// the same corner the brother cards use. One marker for the whole list, positioned from the active
+// link's box *relative to the list* — not a layoutId, whose page-relative measuring made it fly in
+// from far down the page when navigating while scrolled (the nav is position:fixed).
+const MARK_PAD_X = 14
+const MARK_PAD_Y = 8
+
+function NavFretMarker({ listRef, pathname, reduced }) {
+  const [box, setBox] = useState(null)
+  // Slide only between two links; appear in place when coming from a page with no nav link (Home).
+  const [slide, setSlide] = useState(false)
+  const shownRef = useRef(false)
+
+  useLayoutEffect(() => {
+    const list = listRef.current
+    if (!list) return
+    const measure = () => {
+      const text = list.querySelector('a[aria-current="page"] > span')
+      if (!text) {
+        shownRef.current = false
+        setBox(null)
+        return
+      }
+      const l = list.getBoundingClientRect()
+      const t = text.getBoundingClientRect()
+      setSlide(shownRef.current)
+      shownRef.current = true
+      setBox({
+        x: t.left - l.left - MARK_PAD_X,
+        y: t.top - l.top - MARK_PAD_Y,
+        width: t.width + MARK_PAD_X * 2,
+        height: t.height + MARK_PAD_Y * 2,
+      })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(list)
+    document.fonts?.ready.then(measure)
+    // Links rise 6px on first load; re-measure once that entrance has settled.
+    const settle = setTimeout(measure, 900)
+    return () => {
+      ro.disconnect()
+      clearTimeout(settle)
+    }
+  }, [listRef, pathname])
+
+  return (
+    <motion.span
+      className="pointer-events-none absolute left-0 top-0 text-accent"
+      aria-hidden
+      initial={false}
+      animate={box ? { ...box, opacity: 1 } : { opacity: 0 }}
+      transition={slide && !reduced ? { duration: 0.35, ease: easePage } : { duration: 0 }}
+    >
+      <FretBracket className="absolute top-0 left-0" />
+      <FretBracket className="absolute bottom-0 right-0 -scale-100" />
+    </motion.span>
+  )
+}
+
+function NavInkLink({ to, children }) {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `${linkBase} ${isActive ? "text-accent" : ""}`
+        `${linkBase} ${isActive ? "text-accent" : linkIdle}`
       }
     >
       {({ isActive }) => (
@@ -40,20 +104,6 @@ function NavInkLink({ to, children, reduced }) {
           {!isActive && (
             <span
               className="pointer-events-none absolute left-0 right-0 -bottom-1 h-px origin-left scale-x-0 bg-text-primary/45 transition-transform duration-300 ease-out group-hover:scale-x-100"
-              aria-hidden
-            />
-          )}
-          {isActive && !reduced && (
-            <motion.span
-              layoutId="nav-active-tick"
-              className="pointer-events-none absolute left-0 right-0 -bottom-1 h-px bg-accent"
-              transition={{ duration: 0.35, ease: easePage }}
-              aria-hidden
-            />
-          )}
-          {isActive && reduced && (
-            <span
-              className="pointer-events-none absolute left-0 right-0 -bottom-1 h-px bg-accent"
               aria-hidden
             />
           )}
@@ -117,6 +167,7 @@ export default function Navbar() {
   const drawerPanelRef = useRef(null)
   const drawerId = useId()
   const location = useLocation()
+  const navListRef = useRef(null)
   const reduced = useReducedMotion()
 
   useEffect(() => {
@@ -157,6 +208,11 @@ export default function Navbar() {
   const atHome = location.pathname === "/"
   const solidRibbon = scrolled || !atHome || drawerOpen
   const closeDrawer = () => setDrawerOpen(false)
+  // Home links always land at the top: smooth when already on Home, instant when arriving from another page.
+  const goHome = () => {
+    closeDrawer()
+    window.scrollTo({ top: 0, behavior: atHome && !reduced ? "smooth" : "auto" })
+  }
 
   return (
     <>
@@ -181,7 +237,7 @@ export default function Navbar() {
           <Link
             to="/"
             className="shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 rounded-sm"
-            onClick={closeDrawer}
+            onClick={goHome}
           >
             <motion.span
               className="inline-block text-3xl sm:text-4xl lg:text-[2.75rem] font-cinzel leading-none text-text-primary tracking-wide"
@@ -195,8 +251,10 @@ export default function Navbar() {
           </Link>
 
           <div className="flex items-center gap-6 xl:gap-8 min-w-0">
+            <div ref={navListRef} className="relative hidden lg:block">
+            <NavFretMarker listRef={navListRef} pathname={location.pathname} reduced={reduced} />
             <motion.ul
-              className="hidden lg:flex items-center gap-6 xl:gap-8 text-[0.8125rem] xl:text-sm flex-wrap justify-end"
+              className="flex items-center gap-6 xl:gap-8 text-[0.8125rem] xl:text-sm flex-wrap justify-end"
               initial="hidden"
               animate="show"
               variants={{
@@ -222,19 +280,20 @@ export default function Navbar() {
                     },
                   }}
                 >
-                  <NavInkLink to={item.path} reduced={reduced}>
+                  <NavInkLink to={item.path}>
                     {item.name}
                   </NavInkLink>
                 </motion.li>
               ))}
             </motion.ul>
+            </div>
 
             {/* Chapter — opens a volume, not a hamburger */}
             <motion.button
               type="button"
               ref={menuButtonRef}
               className={`group relative ${linkBase} text-[0.8125rem] sm:text-sm shrink-0 ${
-                drawerOpen ? "text-accent" : ""
+                drawerOpen ? "text-accent" : linkIdle
               }`}
               aria-haspopup="dialog"
               aria-expanded={drawerOpen}
@@ -263,19 +322,36 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Flag spine */}
-        <div className="relative z-10 px-4 sm:px-8 overflow-hidden">
-          <motion.div
-            key={location.pathname}
-            className="h-px w-full bg-text-primary origin-left"
+        {/* Flag spine — broken at the centre for a fret seal, like a ribbon through a document seal */}
+        <div className="relative z-10 px-4 sm:px-8">
+          {/* Two halves that grow outward from the seal */}
+          <div className="relative h-px" aria-hidden>
+            {[
+              { side: "left-0 right-[calc(50%+16px)] origin-right", id: "l" },
+              { side: "right-0 left-[calc(50%+16px)] origin-left", id: "r" },
+            ].map(({ side, id }) => (
+              <motion.div
+                key={`${location.pathname}-${id}`}
+                className={`absolute top-0 h-px bg-text-primary ${side}`}
+                initial={reduced ? false : { scaleX: 0, opacity: 0.2 }}
+                animate={{
+                  scaleX: 1,
+                  opacity: solidRibbon ? 0.5 : 0.22,
+                }}
+                transition={{ duration: reduced ? 0 : 0.55, ease: easePage }}
+              />
+            ))}
+          </div>
+          <motion.svg
+            viewBox="0 0 32 32"
+            className="pointer-events-none absolute top-0 left-1/2 size-6 -translate-x-1/2 -translate-y-1/2 overflow-visible text-text-primary"
             aria-hidden
-            initial={reduced ? false : { scaleX: 0, opacity: 0.2 }}
-            animate={{
-              scaleX: 1,
-              opacity: solidRibbon ? 0.5 : 0.22,
-            }}
-            transition={{ duration: reduced ? 0 : 0.55, ease: easePage }}
-          />
+            initial={reduced ? false : { opacity: 0 }}
+            animate={{ opacity: solidRibbon ? 0.6 : 0.3 }}
+            transition={{ duration: reduced ? 0 : 0.5, delay: reduced ? 0 : 0.35 }}
+          >
+            <FretDiamond />
+          </motion.svg>
         </div>
       </nav>
 
@@ -370,7 +446,7 @@ export default function Navbar() {
                       to="/"
                       reduced={reduced}
                       delay={reduced ? 0 : 0.26}
-                      onClick={closeDrawer}
+                      onClick={goHome}
                     >
                       Home
                     </VolumeLink>

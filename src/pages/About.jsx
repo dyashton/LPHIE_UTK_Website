@@ -8,6 +8,7 @@ import DragonSeal from "../components/DragonSeal"
 import SealFrame from "../components/SealFrame"
 import { BrothersContext } from "../providers/BrothersContext"
 import { Link } from "react-router-dom"
+import charterCertificate from "../assets/chapter/charter-certificate.jpg"
 
 const values = [
   {
@@ -61,6 +62,12 @@ export default function About() {
         <p className="mt-4 text-lg sm:text-xl max-w-4xl leading-relaxed text-text-primary/90">
           Our chapter is built on unity, accountability, and growth. Whether through campus involvement, cultural programming, philanthropy, or social bonding, Beta Kappa strives to leave a lasting legacy. We are more than a fraternity — we are a family.
         </p>
+        <figure className="mt-8 max-w-4xl">
+          <SealFrame className="aspect-3/2">
+            <img src={charterCertificate} alt="Beta Kappa brothers holding the chapter charter" className="h-full w-full object-cover bg-primary" loading="lazy" />
+          </SealFrame>
+          <figcaption className="mt-3 text-sm text-text-secondary">Brothers with the chapter charter.</figcaption>
+        </figure>
         <div className="mt-6 flex flex-wrap gap-4 text-accent">
           <Link to="/brothers" className="underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">Meet the Brothers</Link>
           <Link to="/chapter-timeline" className="underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60">Chapter Timeline</Link>

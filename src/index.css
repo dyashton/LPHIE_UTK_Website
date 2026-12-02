@@ -95,13 +95,40 @@ html {
   mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1), rgba(0, 0, 0, 0.5) 40%, rgba(0, 0, 0, 0) 100%);
 }
 
-/* Soft blue-white mist wash between ceremonial sections */
+/* Soft blue-white mist wash between ceremonial sections.
+   closest-side + a center inside the box: the ellipse reaches zero exactly at the
+   nearest top/side edges, so no edge of the element ever cuts the blue. */
 .mist-wash {
   background: radial-gradient(
-    ellipse 80% 60% at 50% 0%,
+    closest-side at 50% min(12rem, 50%),
     color-mix(in srgb, var(--accent-color) 14%, transparent) 0%,
-    transparent 70%
+    color-mix(in srgb, var(--accent-color) 6%, transparent) 55%,
+    transparent 100%
   );
+}
+
+/* Left-anchored variant (timeline): brightest beside the rule, fades to zero at the
+   left edge and dissolves by ~60% of the width. */
+.mist-wash.mist-wash-left {
+  background: radial-gradient(
+    closest-side at 30% min(12rem, 50%),
+    color-mix(in srgb, var(--accent-color) 14%, transparent) 0%,
+    color-mix(in srgb, var(--accent-color) 6%, transparent) 55%,
+    transparent 100%
+  );
+}
+
+@keyframes seal-surface {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.85; }
+}
+
+.seal-loading {
+  animation: seal-surface 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seal-loading { animation: none; opacity: 0.6; }
 }
 
 .seal-stamp {
@@ -117,14 +144,80 @@ html {
 .class-scroll-header::before {
   content: "";
   position: absolute;
-  inset: 0 -1rem;
+  inset: -0.75rem -1rem;
   pointer-events: none;
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--accent-color) 18%, transparent) 0%,
+    color-mix(in srgb, var(--accent-color) 7%, transparent) 30%,
     transparent 55%
   );
   opacity: 0.9;
+  /* Feather top, bottom and left so the band dissolves instead of ending in a line */
+  -webkit-mask-image:
+    linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent),
+    linear-gradient(to right, transparent, #000 2rem);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 35%, #000 65%, transparent),
+    linear-gradient(to right, transparent, #000 2rem);
+  mask-composite: intersect;
+}
+
+/* Board-card frame hover: the blue frame grows out from the two fret corners
+   (top-left, bottom-right) until it covers the whole border. */
+@property --fret-spread {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.fret-spread {
+  --fret-spread: 0px;
+  -webkit-mask-image:
+    radial-gradient(circle at 0 0, #000 var(--fret-spread), transparent calc(var(--fret-spread) + 40px)),
+    radial-gradient(circle at 100% 100%, #000 var(--fret-spread), transparent calc(var(--fret-spread) + 40px));
+  mask-image:
+    radial-gradient(circle at 0 0, #000 var(--fret-spread), transparent calc(var(--fret-spread) + 40px)),
+    radial-gradient(circle at 100% 100%, #000 var(--fret-spread), transparent calc(var(--fret-spread) + 40px));
+  transition: --fret-spread 0.9s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+.group:hover .fret-spread,
+.fret-spread.is-lit {
+  --fret-spread: 28rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fret-spread { transition: none; }
+}
+
+/* Home hero clouds: a slow sideways drift (leftward by default) with a fade in and out at each end. */
+@keyframes hero-cloud-drift {
+  0% { transform: translateX(6vw); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(-10vw); opacity: 0; }
+}
+
+@keyframes hero-cloud-drift-right {
+  0% { transform: translateX(-6vw); opacity: 0; }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translateX(10vw); opacity: 0; }
+}
+
+/* Clouds drift away from their tails: tail on the right drifts left, tail on the left drifts right. */
+.hero-cloud {
+  animation: hero-cloud-drift 50s linear infinite;
+}
+
+.hero-cloud.hero-cloud-right {
+  animation-name: hero-cloud-drift-right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cloud { animation: none; }
 }
 
 .canvas-ink-fade {
@@ -234,5 +327,56 @@ html {
 
 .react-flow__node-familyTreeNode {
   overflow: visible !important;
+}
+
+/* Heritage kit (src/assets/heritage/kit): single-color SVGs used as masks, so the art takes
+   the element's text color. Usage: <div className="hp-huiwen text-text-primary/10 absolute inset-0" /> */
+@layer components {
+  .hp-huiwen,
+  .hp-asanoha,
+  .hp-lattice,
+  .hp-fret-band,
+  .hp-cloud-band {
+    background-color: currentColor;
+    -webkit-mask-repeat: repeat;
+    mask-repeat: repeat;
+  }
+  .hp-huiwen {
+    -webkit-mask-image: url("./assets/heritage/kit/patterns/huiwen.svg");
+    mask-image: url("./assets/heritage/kit/patterns/huiwen.svg");
+    -webkit-mask-size: 24px 24px;
+    mask-size: 24px 24px;
+  }
+  .hp-asanoha {
+    -webkit-mask-image: url("./assets/heritage/kit/patterns/asanoha.svg");
+    mask-image: url("./assets/heritage/kit/patterns/asanoha.svg");
+    -webkit-mask-size: 40px 69.28px;
+    mask-size: 40px 69.28px;
+  }
+  .hp-lattice {
+    -webkit-mask-image: url("./assets/heritage/kit/patterns/lattice.svg");
+    mask-image: url("./assets/heritage/kit/patterns/lattice.svg");
+    -webkit-mask-size: 24px 24px;
+    mask-size: 24px 24px;
+  }
+  /* Dividers: full-width horizontal bands */
+  .hp-fret-band {
+    height: 12px;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-image: url("./assets/heritage/kit/dividers/fret-band.svg");
+    mask-image: url("./assets/heritage/kit/dividers/fret-band.svg");
+    -webkit-mask-size: 20px 12px;
+    mask-size: 20px 12px;
+  }
+  .hp-cloud-band {
+    height: 20px;
+    -webkit-mask-repeat: repeat-x;
+    mask-repeat: repeat-x;
+    -webkit-mask-image: url("./assets/heritage/kit/dividers/cloud-band.svg");
+    mask-image: url("./assets/heritage/kit/dividers/cloud-band.svg");
+    -webkit-mask-size: 48px 20px;
+    mask-size: 48px 20px;
+  }
 }
 

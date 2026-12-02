@@ -42,7 +42,7 @@ export default function Contact() {
             </a>
             .
           </p>
-          <FormPanel className="w-full mt-6" label="Beta Kappa · Contact">
+          <FormPanel className="w-full mt-6" label="Beta Kappa · Contact" fret>
             <iframe
               title="Lambda Phi Epsilon UTK interest form"
               src="https://docs.google.com/forms/d/e/1FAIpQLSfKC8ET91TtOUdHLDiq2BQEHO-QRqdhP1KCGpkW0EzGfVtkAA/viewform?embedded=true"
@@ -92,9 +92,6 @@ export default function Contact() {
 
           <div>
             <Title as="h2" variant="section" className="!text-xl sm:!text-2xl mb-4" text="General & Alumni" />
-            <p className="text-text-secondary">
-              Alumni, parents, and campus partners — email us anytime. We&apos;d love to hear from you.
-            </p>
             <a
               className="mt-3 inline-block text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
               href="mailto:ady@vols.utk.edu"

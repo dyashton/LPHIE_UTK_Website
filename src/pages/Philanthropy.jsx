@@ -7,6 +7,8 @@ import SealFrame from "../components/SealFrame"
 import DragonSeal from "../components/DragonSeal"
 import { BrothersContext } from "../providers/BrothersContext"
 import { Link } from "react-router-dom"
+import serviceDay from "../assets/chapter/service-day.jpg"
+import bluePolos from "../assets/chapter/blue-polos.jpg"
 
 export default function Philanthropy() {
   const { galleryImages } = useContext(BrothersContext)
@@ -61,6 +63,14 @@ export default function Philanthropy() {
         <p className="mt-4 text-lg sm:text-xl leading-relaxed text-text-primary/90">
           Beyond our national philanthropy, the Beta Kappa Chapter supports local community initiatives, campus charities, and cultural organizations to extend our impact beyond the fraternity.
         </p>
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+          <SealFrame size="sm" className="aspect-4/3">
+            <img src={serviceDay} alt="Brothers shoveling gravel at a community service project" className="h-full w-full object-cover bg-primary" loading="lazy" />
+          </SealFrame>
+          <SealFrame size="sm" className="aspect-4/3">
+            <img src={bluePolos} alt="Beta Kappa brothers in chapter polos on campus" className="h-full w-full object-cover bg-primary" loading="lazy" />
+          </SealFrame>
+        </div>
         <Link
           to="/contact"
           className="mt-6 inline-block text-accent underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"

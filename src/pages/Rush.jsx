@@ -10,6 +10,9 @@ import Reveal from "../components/Reveal"
 import FlagBar from "../components/FlagBar"
 import FormPanel from "../components/FormPanel"
 import SealFrame from "../components/SealFrame"
+import jerseyNumbers from "../assets/chapter/jersey-numbers.jpg"
+import lettersFour from "../assets/chapter/letters-four.jpg"
+import tennesseeSign from "../assets/chapter/tennessee-sign.jpg"
 
 const MotionDiv = motion.div;
 
@@ -121,11 +124,11 @@ export default function Rush() {
 
     const heroImageUrl = Array.isArray(rushImages) && rushImages.length ? rushImages[imgIndex % rushImages.length] : null;
     const offSeason = status === "ok" && upcomingRushEvents.length === 0;
-    const cultureStrip = (galleryImages || []).slice(0, 4);
+    const cultureStrip = [jerseyNumbers, lettersFour, tennesseeSign, ...(galleryImages || []).slice(0, 1)];
     const nextDate = !offSeason && upcomingRushEvents[0]?.date;
 
     return (
-        <div className="w-full min-h-dvh relative bg-background">
+        <div className="w-full min-h-dvh relative">
             <div className="relative w-full h-[min(72vh,820px)] sm:h-[min(78vh,900px)] min-h-[22rem] overflow-hidden">
                 <div className="absolute inset-0 bg-linear-to-b from-primary via-background to-background" />
                 {heroImageUrl && !reducedMotion ? (
@@ -188,10 +191,7 @@ export default function Rush() {
                 <div id="interest-form">
                     <Reveal className="mt-14">
                         <Title as="h2" variant="section" className="mb-3" text="Interest Form" />
-                        <p className="text-base sm:text-lg text-text-secondary max-w-2xl">
-                            An invitation to stay close — fill this out and we&apos;ll keep you updated on recruitment and chapter events.
-                        </p>
-                        <FormPanel className="mt-6" label="Beta Kappa · Interest">
+                        <FormPanel className="mt-6" label="Beta Kappa · Interest" fret>
                             <iframe
                                 title="UTK Lambda Phi Epsilon Interest Form"
                                 src="https://docs.google.com/forms/d/e/1FAIpQLSdZYdswAKEQ92Bd6MVgTaOpZeQZBjp_JHBERZ8n-EhL0jQD5A/viewform?embedded=true"
@@ -200,7 +200,7 @@ export default function Rush() {
                                 Loading…
                             </iframe>
                         </FormPanel>
-                        <p className="mt-4 text-text-secondary">
+                        <p className="mt-7 text-text-secondary">
                             Prefer to open it separately?{" "}
                             <a
                                 href="https://docs.google.com/forms/d/e/1FAIpQLSdZYdswAKEQ92Bd6MVgTaOpZeQZBjp_JHBERZ8n-EhL0jQD5A/viewform?pli=1"

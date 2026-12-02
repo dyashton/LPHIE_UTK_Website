@@ -7,16 +7,22 @@ import { BrothersContext } from "../providers/BrothersContext"
 import PageContainer from "../components/PageContainer"
 import Reveal from "../components/Reveal"
 import InstagramStrip from "../components/InstagramStrip"
-import PortraitCornerTicks from "../components/PortraitCornerTicks"
+import { HoverFretFrame, FretCornerMark } from "../components/FretFrame"
 import SealFrame from "../components/SealFrame"
 import FlagBar from "../components/FlagBar"
 import DragonSeal from "../components/DragonSeal"
+import SealLoading from "../components/SealLoading"
+import FretDivider from "../components/FretDivider"
+import FretMarker from "../components/FretMarker"
 import Title from "../components/Title"
+import HeroClouds from "../components/HeroClouds"
 import cloud03 from "../assets/clouds/cloud-03.png"
 import cloud04 from "../assets/clouds/cloud-04.png"
 import cloud06 from "../assets/clouds/cloud-06.png"
 import cloud07 from "../assets/clouds/cloud-07.png"
-
+import rockPainting from "../assets/chapter/rock-painting.jpg"
+import charterCeremony from "../assets/chapter/charter-ceremony.jpg"
+import mixerGroup from "../assets/chapter/mixer-group.jpg"
 const EXPLORE = [
   { to: "/chapter-timeline", label: "Chapter Timeline", blurb: "Founding to Beta Kappa" },
   { to: "/family-tree", label: "Family Tree", blurb: "Lineage across schools" },
@@ -165,14 +171,28 @@ export default function Home() {
     }
   }, [brothers])
 
+  // Hero is full-bleed, so only photos ≥1920px wide belong here. The Instagram-sourced
+  // chapter shots (1440px, heavily compressed) stay in smaller slots until originals arrive.
+  const heroImages = useMemo(
+    () => [...(homeImages || []), mixerGroup],
+    [homeImages]
+  )
+
+  useEffect(() => {
+    heroImages.forEach((url) => {
+      const img = new Image()
+      img.src = url
+    })
+  }, [heroImages])
+
   useEffect(() => {
     if (reducedMotion) return
-    if (!Array.isArray(homeImages) || homeImages.length <= 1) return
+    if (heroImages.length <= 1) return
     const interval = setInterval(() => {
-      setImgIndex((prevIndex) => (prevIndex + 1) % homeImages.length)
+      setImgIndex((prevIndex) => (prevIndex + 1) % heroImages.length)
     }, 5000)
     return () => clearInterval(interval)
-  }, [homeImages, reducedMotion])
+  }, [heroImages, reducedMotion])
 
   useEffect(() => {
     if (spotlightPool.length <= 1) return
@@ -216,12 +236,10 @@ export default function Home() {
     }
   }, [spotlightPool.length, reducedMotion])
 
-  const heroImageUrl =
-    Array.isArray(homeImages) && homeImages.length
-      ? homeImages[imgIndex % homeImages.length]
-      : null
+  const heroImageUrl = heroImages.length ? heroImages[imgIndex % heroImages.length] : null
 
-  const previewGallery = (galleryImages || []).slice(0, 6)
+  // Mix the strongest chapter shots in with existing home/rush photos.
+  const previewGallery = [rockPainting, charterCeremony, mixerGroup, ...(galleryImages || []).slice(0, 3)]
   const stripRef = useBrotherhoodAutoScroll(!reducedMotion && portraitBrothers.length > 0)
   const stripItems = reducedMotion
     ? portraitBrothers
@@ -231,36 +249,53 @@ export default function Home() {
     <div className="w-full relative pb-0">
       {/* Hero — brand only */}
       <div className="relative w-full min-h-dvh">
-        <div className="absolute inset-0 w-full h-full bg-linear-to-b from-primary via-background to-background" />
-        {heroImageUrl && !reducedMotion ? (
-          <AnimatePresence>
-            <MotionDiv
-              key={imgIndex}
-              className="absolute inset-0 w-full h-full"
+        {/* Hero backdrop fades out at the bottom so it hands over to the silk background without an edge. */}
+        <div className="absolute inset-0 [mask-image:linear-gradient(to_bottom,#000_70%,transparent)]">
+          <div className="absolute inset-0 w-full h-full bg-linear-to-b from-primary via-background to-background" />
+          {heroImageUrl && !reducedMotion ? (
+            <AnimatePresence>
+              <MotionDiv
+                key={imgIndex}
+                className="absolute inset-0 w-full h-full"
+                style={{
+                  backgroundImage: `url(${heroImageUrl})`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  opacity: 0.5,
+                }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 0.5 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 1 }}
+              />
+            </AnimatePresence>
+          ) : heroImageUrl ? (
+            <div
+              className="absolute inset-0 w-full h-full opacity-50"
               style={{
                 backgroundImage: `url(${heroImageUrl})`,
                 backgroundSize: "cover",
                 backgroundPosition: "center",
-                opacity: 0.5,
               }}
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 0.5 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 1 }}
             />
-          </AnimatePresence>
-        ) : heroImageUrl ? (
-          <div
-            className="absolute inset-0 w-full h-full opacity-50"
-            style={{
-              backgroundImage: `url(${heroImageUrl})`,
-              backgroundSize: "cover",
-              backgroundPosition: "center",
-            }}
-          />
-        ) : null}
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-background/90 via-background/45 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background to-transparent" />
+          ) : null}
+          {/* Line-drawn clouds drifting in the dark band above the photo's subjects. */}
+          <HeroClouds />
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-background/90 via-background/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-background to-transparent" />
+        </div>
+
+        {/* Quiet fret corners framing the hero like a document (top-left under the nav, bottom-right). */}
+        <MotionDiv
+          className="pointer-events-none absolute inset-0 z-10 hidden sm:block text-text-primary/35"
+          aria-hidden
+          initial={reducedMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.6 }}
+        >
+          <FretCornerMark at="tl" className="top-[5.75rem] left-4" />
+          <FretCornerMark at="br" className="bottom-10 right-4" />
+        </MotionDiv>
 
         <PageContainer paddedTop={false} className="relative z-10 min-h-dvh flex flex-col justify-start pt-24 sm:pt-28 lg:pt-32 pb-28" maxWidthClassName="max-w-7xl">
           <div className="max-w-5xl">
@@ -342,8 +377,10 @@ export default function Home() {
         </PageContainer>
       </div>
 
+      <FretDivider className="mt-2" seed={0} />
+
       {/* Motto lockup */}
-      <PageContainer className="py-14 sm:py-20" maxWidthClassName="max-w-7xl" paddedTop={false}>
+      <PageContainer className="py-10 sm:py-12" maxWidthClassName="max-w-7xl" paddedTop={false}>
         <Reveal className="flex flex-col items-start gap-5 max-w-3xl">
           <div className="flex items-center gap-4">
             <DragonSeal size={48} className="seal-stamp" />
@@ -353,10 +390,12 @@ export default function Home() {
             Leadership Among Men
           </p>
           <p className="text-text-secondary text-base sm:text-lg max-w-xl">
-            ΗΓΕΜΟΝΕΣ ΕΝ ΑΝΘΡΩΠΟΙΣ ΕΙΝΑΙ — the charge of Lambda Phi Epsilon, lived at Beta Kappa.
+            ΗΓΕΜΟΝΕΣ ΕΝ ΑΝΘΡΩΠΟΙΣ ΕΙΝΑΙ
           </p>
         </Reveal>
       </PageContainer>
+
+      <FretDivider seed={1} />
 
       {/* Brotherhood strip */}
       <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
@@ -364,9 +403,6 @@ export default function Home() {
           <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
             <div>
               <Title as="h2" variant="section" text="Our Brotherhood" />
-              <p className="mt-2 text-text-secondary max-w-xl">
-                Faces of Beta Kappa — meet the men who make the chapter.
-              </p>
             </div>
             <Link
               to="/brothers"
@@ -375,7 +411,7 @@ export default function Home() {
               View all brothers →
             </Link>
           </div>
-          <div ref={stripRef} className="mt-8 flex gap-3 overflow-x-auto py-2">
+          <div ref={stripRef} className="mt-6 -mx-3 flex gap-6 sm:gap-8 overflow-x-auto p-3 sm:py-4">
             {portraitBrothers.length === 0 && (
               <p className="text-text-secondary">{loading ? "Loading brothers…" : "Portraits coming soon."}</p>
             )}
@@ -394,7 +430,7 @@ export default function Home() {
                       loading="lazy"
                     />
                   </div>
-                  <PortraitCornerTicks size="sm" />
+                  <HoverFretFrame seed={b.lineName} />
                 </div>
                 <p className="mt-2 text-sm font-cinzel text-accent truncate">&quot;{b.lineName}&quot;</p>
               </Link>
@@ -402,6 +438,8 @@ export default function Home() {
           </div>
         </Reveal>
       </PageContainer>
+
+      <FretDivider seed={2} />
 
       {/* Featured brother + explore index */}
       <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
@@ -440,7 +478,7 @@ export default function Home() {
                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     </MotionDiv>
-                    <PortraitCornerTicks />
+                    <HoverFretFrame seed={spotlight.lineName} />
 
                     {spotlightCloudsOn && (
                       <div
@@ -532,20 +570,22 @@ export default function Home() {
                         : { duration: 0 }
                     }
                   >
-                    <p className="text-xl sm:text-2xl text-text-primary">
-                      {spotlight.firstName}{" "}
-                      <span className="font-cinzel text-accent">&quot;{spotlight.lineName}&quot;</span>{" "}
-                      {spotlight.lastName}
+                    {/* Register entry: number and conferred name lead, legal name follows */}
+                    <p className="text-sm text-text-secondary tabular-nums">No. {spotlight.lineNumber}</p>
+                    <p className="mt-0.5 text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.05] text-text-primary break-words">
+                      {spotlight.lineName}
                     </p>
-                    <p className="mt-1 text-text-secondary">{spotlight.major}</p>
+                    <p className="mt-2 text-text-secondary">
+                      {spotlight.firstName} {spotlight.lastName}
+                    </p>
                     <p className="mt-1 text-sm text-text-secondary">
-                      {spotlight.family} Family · {spotlight.getCrossingClass()}
+                      {spotlight.major} · {spotlight.family} Family · {spotlight.getCrossingClass()}
                     </p>
                   </MotionDiv>
                 </Link>
               </div>
             ) : (
-              <p className="mt-4 text-text-secondary">Loading spotlight…</p>
+              <SealLoading label="Loading spotlight…" className="mt-4" />
             )}
           </Reveal>
 
@@ -568,6 +608,8 @@ export default function Home() {
         </div>
       </PageContainer>
 
+      <FretDivider seed={3} />
+
       {/* Recent events — mini archival rail */}
       <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
         <Reveal>
@@ -586,7 +628,7 @@ export default function Home() {
             <ol className="relative border-l border-secondary/60 ml-1.5 space-y-8">
               {recentEvents.map((event) => (
                 <li key={`${event.date}-${event.title}`} className="relative pl-6">
-                  <span className="absolute top-1.5 -left-[5px] h-2.5 w-2.5 rounded-full bg-accent" aria-hidden />
+                  <FretMarker className="absolute top-1.5 -left-[6px]" />
                   <p className="text-xs sm:text-sm text-text-secondary tracking-wide">{event.date}</p>
                   <h3 className="mt-1 text-lg sm:text-xl text-text-primary font-medium">{event.title}</h3>
                   <p className="mt-1 text-sm sm:text-base text-text-secondary">{event.description}</p>
@@ -598,6 +640,7 @@ export default function Home() {
       </PageContainer>
 
       {/* Gallery teaser */}
+      {previewGallery.length > 0 && <FretDivider seed={4} />}
       {previewGallery.length > 0 && (
         <PageContainer className="pb-16 mist-wash" maxWidthClassName="max-w-7xl" paddedTop={false}>
           <Reveal>
@@ -621,11 +664,11 @@ export default function Home() {
       )}
 
       {/* Alumni highlights */}
+      {alumniHighlights.length > 0 && <FretDivider seed={5} />}
       {alumniHighlights.length > 0 && (
         <PageContainer className="pb-16" maxWidthClassName="max-w-7xl" paddedTop={false}>
           <Reveal>
             <Title as="h2" variant="section" text="Alumni" />
-            <p className="mt-2 text-text-secondary max-w-xl">Brothers who paved the way — still part of the family.</p>
             <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
               {alumniHighlights.map((b) => (
                 <Link
