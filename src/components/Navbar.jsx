@@ -32,16 +32,13 @@ const linkIdle = "text-text-primary/80 hover:text-text-primary"
 
 // Current-page marker: two stepped-fret corners (top-left, bottom-right) bracketing the link,
 // the same corner the brother cards use. One marker for the whole list, positioned from the active
-// link's box *relative to the list* — not a layoutId, whose page-relative measuring made it fly in
-// from far down the page when navigating while scrolled (the nav is position:fixed).
+// link's box *relative to the list* (the nav is position:fixed, so page-relative measuring broke).
+// On each page change it moves straight to the new link and each corner grows out from its own corner.
 const MARK_PAD_X = 14
 const MARK_PAD_Y = 8
 
 function NavFretMarker({ listRef, pathname, reduced }) {
   const [box, setBox] = useState(null)
-  // Slide only between two links; appear in place when coming from a page with no nav link (Home).
-  const [slide, setSlide] = useState(false)
-  const shownRef = useRef(false)
 
   useLayoutEffect(() => {
     const list = listRef.current
@@ -49,14 +46,11 @@ function NavFretMarker({ listRef, pathname, reduced }) {
     const measure = () => {
       const text = list.querySelector('a[aria-current="page"] > span')
       if (!text) {
-        shownRef.current = false
         setBox(null)
         return
       }
       const l = list.getBoundingClientRect()
       const t = text.getBoundingClientRect()
-      setSlide(shownRef.current)
-      shownRef.current = true
       setBox({
         x: t.left - l.left - MARK_PAD_X,
         y: t.top - l.top - MARK_PAD_Y,
@@ -76,17 +70,29 @@ function NavFretMarker({ listRef, pathname, reduced }) {
     }
   }, [listRef, pathname])
 
+  if (!box) return null
+
+  // Each corner scales up from its own corner point; keyed by pathname so it replays per page.
+  const grow = (origin) => ({
+    className: `absolute ${origin}`,
+    initial: reduced ? false : { scale: 0, opacity: 0 },
+    animate: { scale: 1, opacity: 1 },
+    transition: { duration: 0.45, ease: easePage },
+  })
+
   return (
-    <motion.span
-      className="pointer-events-none absolute left-0 top-0 text-accent"
+    <span
+      className="pointer-events-none absolute text-accent"
+      style={{ left: box.x, top: box.y, width: box.width, height: box.height }}
       aria-hidden
-      initial={false}
-      animate={box ? { ...box, opacity: 1 } : { opacity: 0 }}
-      transition={slide && !reduced ? { duration: 0.35, ease: easePage } : { duration: 0 }}
     >
-      <FretBracket className="absolute top-0 left-0" />
-      <FretBracket className="absolute bottom-0 right-0 -scale-100" />
-    </motion.span>
+      <motion.span key={`${pathname}-tl`} {...grow("top-0 left-0 origin-top-left")} style={{ width: 22, height: 15 }}>
+        <FretBracket className="block" />
+      </motion.span>
+      <motion.span key={`${pathname}-br`} {...grow("bottom-0 right-0 origin-bottom-right")} style={{ width: 22, height: 15 }}>
+        <FretBracket className="block -scale-100" />
+      </motion.span>
+    </span>
   )
 }
 
@@ -324,11 +330,11 @@ export default function Navbar() {
 
         {/* Flag spine — broken at the centre for a fret seal, like a ribbon through a document seal */}
         <div className="relative z-10 px-4 sm:px-8">
-          {/* Two halves that grow outward from the seal */}
+          {/* Two halves that grow inward from the edges to the seal */}
           <div className="relative h-px" aria-hidden>
             {[
-              { side: "left-0 right-[calc(50%+16px)] origin-right", id: "l" },
-              { side: "right-0 left-[calc(50%+16px)] origin-left", id: "r" },
+              { side: "left-0 right-[calc(50%+16px)] origin-left", id: "l" },
+              { side: "right-0 left-[calc(50%+16px)] origin-right", id: "r" },
             ].map(({ side, id }) => (
               <motion.div
                 key={`${location.pathname}-${id}`}
