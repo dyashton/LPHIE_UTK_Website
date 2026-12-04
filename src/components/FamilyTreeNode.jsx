@@ -1,6 +1,23 @@
 import { Handle, Position } from "reactflow";
 import { useState } from "react";
 import { FAMILY_ACCENT, REVEAL_MS_PER_DEPTH } from "../utils/familyTree";
+import { FretBracket } from "./FretFrame";
+
+/**
+ * Leiwen corner for a family enclosure, in flow units (scales with zoom): frame line through the
+ * corner, fret square on it, step landing on the frame line — the hero corner's construction.
+ * Top-left orientation; the caller mirrors it for the other corner.
+ */
+function HullFretCorner({ className = "", scale = 1 }) {
+    const line = { fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "square" };
+    return (
+        <svg width={120 * scale} height={90 * scale} viewBox="0 0 120 90" className={`absolute overflow-visible ${className}`} aria-hidden>
+            <path d="M120 10H10V90" {...line} />
+            <path d="M2 2h16v16H2z" {...line} />
+            <path d="M10 46H28V28H46V10" {...line} />
+        </svg>
+    );
+}
 
 const colorDict = {
     UTK: "border-ut-orange text-ut-orange bg-ut-orange/10",
@@ -54,6 +71,13 @@ export default function FamilyTreeNode({ data }) {
                     aria-hidden
                 />
             )}
+            {isFocus && (
+                // Spotlighted brother: the nav's current-page fret bracket.
+                <span className="pointer-events-none absolute -inset-x-3 -inset-y-2.5 text-accent" aria-hidden>
+                    <FretBracket className="absolute top-0 left-0" />
+                    <FretBracket className="absolute bottom-0 right-0 -scale-100" />
+                </span>
+            )}
             <Handle type="target" position={Position.Top} className="!bg-tertiary !w-2 !h-2" />
             <div className="font-semibold text-text-primary text-center text-sm flex items-center justify-center h-full pl-1 pointer-events-none">
                 {data.label}
@@ -74,6 +98,16 @@ export function FamilyHullNode({ data }) {
             className={`relative overflow-hidden rounded-md border cursor-pointer ${accent?.hull || "bg-tertiary/10 border-tertiary/30"} ${dimmed ? "opacity-20" : "opacity-100"} transition-opacity duration-200`}
             style={{ width: data.width, height: data.height }}
         >
+            {/* Leiwen corners seal the family enclosure (top-left, bottom-right), in the family's colour. */}
+            <span
+                className="pointer-events-none absolute inset-0"
+                style={{ color: accent?.hex || "rgba(242, 243, 244, 0.4)", opacity: highlighted ? 0.95 : 0.6 }}
+                aria-hidden
+            >
+                {/* shrink on small families so the two corners never meet */}
+                <HullFretCorner className="top-0 left-0" scale={Math.min(1, size / 360)} />
+                <HullFretCorner className="bottom-0 right-0 -scale-100" scale={Math.min(1, size / 360)} />
+            </span>
             <span
                 className="absolute inset-0 flex items-center justify-center font-cinzel font-semibold tracking-wide select-none px-4 text-center leading-none transition-colors duration-200 pointer-events-none"
                 style={{

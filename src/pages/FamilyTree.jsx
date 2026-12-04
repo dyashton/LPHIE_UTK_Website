@@ -2,6 +2,7 @@ import Title from "../components/Title";
 import CustomSelect from "../components/Select";
 import FamilyTreeCanvas from "../components/FamilyTreeCanvas";
 import FlagBar from "../components/FlagBar";
+import { FretCornerMark } from "../components/FretFrame";
 import { useState, useEffect, useContext, useMemo, useCallback, useRef } from "react";
 import { BrothersContext } from "../providers/BrothersContext";
 import Papa from "papaparse";
@@ -61,6 +62,15 @@ const uniSwatch = {
     Duke: "bg-duke-blue",
     UCF: "bg-ucf-gold",
 };
+
+/** Legend swatch as a 回 (huiwen): the colour square set inside a thin frame, like the timeline markers. */
+function Swatch({ colorClass }) {
+    return (
+        <span className="inline-block size-3.5 shrink-0 border border-text-primary/45 p-[2px]" aria-hidden>
+            <span className={`block size-full ${colorClass}`} />
+        </span>
+    );
+}
 
 const inputClass =
     "bg-primary border border-tertiary/40 text-text-primary rounded-sm px-3 py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 w-full sm:w-64";
@@ -341,7 +351,7 @@ export default function FamilyTree() {
                                 onFocus={() => setHoverUni(uni)}
                                 onBlur={() => setHoverUni("")}
                             >
-                                <div className={`w-2.5 h-2.5 ${uniSwatch[uni]}`} />
+                                <Swatch colorClass={uniSwatch[uni]} />
                                 <span>{uni}</span>
                             </button>
                         ))}
@@ -365,9 +375,7 @@ export default function FamilyTree() {
                                     changeFamily(family === fam ? "All Families" : fam)
                                 }
                             >
-                                <div
-                                    className={`w-2.5 h-2.5 ${FAMILY_ACCENT[fam]?.swatch || "bg-text-primary/30"}`}
-                                />
+                                <Swatch colorClass={FAMILY_ACCENT[fam]?.swatch || "bg-text-primary/30"} />
                                 <span>{fam}</span>
                             </button>
                         ))}
@@ -392,7 +400,13 @@ export default function FamilyTree() {
                 </p>
             )}
 
-            <div className="h-[70vh] sm:h-[75vh] lg:h-[78vh] w-full mt-6 bg-primary/30 canvas-ink-fade overflow-hidden">
+            {/* Leiwen corners frame the canvas (outside it, since the canvas clips its contents). */}
+            <div className="relative mt-6">
+            <div className="pointer-events-none absolute inset-0 z-10 text-text-primary/45" aria-hidden>
+                <FretCornerMark at="tl" className="-top-[14px] -left-[14px]" />
+                <FretCornerMark at="br" className="-bottom-[14px] -right-[14px]" />
+            </div>
+            <div className="h-[70vh] sm:h-[75vh] lg:h-[78vh] w-full bg-primary/30 canvas-ink-fade overflow-hidden">
                 {status === "ok" && (
                     <FamilyTreeCanvas
                         treeData={treeData}
@@ -410,6 +424,7 @@ export default function FamilyTree() {
                         onHoverFamily={setHoverFamily}
                     />
                 )}
+            </div>
             </div>
             {/* ponytail: scroll target so the canvas lands in the viewport, then RF re-fits */}
             <span ref={belowCanvasRef} className="block h-px w-full" aria-hidden="true" />

@@ -195,6 +195,8 @@ function treeToGraph(roots, enrich) {
                         source: node.id,
                         target: child.id,
                         type: "smoothstep",
+                        // Square elbows: lineage lines step at right angles like a leiwen (thunder) fret.
+                        pathOptions: { borderRadius: 0 },
                     })
                 );
                 traverse(child, depth + 1);
